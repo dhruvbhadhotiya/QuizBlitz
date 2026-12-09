@@ -42,7 +42,7 @@ export default function AnswerButton({
         {showText && <span className="break-words text-base font-medium leading-snug">{text}</span>}
       </span>
       {selected && (
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cream text-ink">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stage-text text-stage">
           <Check className="h-4 w-4" strokeWidth={2.4} />
         </span>
       )}

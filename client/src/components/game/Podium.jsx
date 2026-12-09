@@ -49,7 +49,7 @@ export default function Podium({ topPlayers = [] }) {
       visible: step >= 2,
       height: 'h-36',
       blockClass: 'bg-[#3a332b] border-[#5b5145]',
-      badgeClass: 'bg-cream text-ink'
+      badgeClass: 'bg-stage-text text-stage'
     },
     {
       player: first,
@@ -57,7 +57,7 @@ export default function Podium({ topPlayers = [] }) {
       visible: step >= 3,
       height: 'h-48',
       blockClass: 'bg-accent border-[#d88a72]',
-      badgeClass: 'bg-cream text-ink'
+      badgeClass: 'bg-stage-text text-stage'
     },
     {
       player: third,
@@ -65,7 +65,7 @@ export default function Podium({ topPlayers = [] }) {
       visible: step >= 1,
       height: 'h-28',
       blockClass: 'bg-[#4a3b2a] border-[#6f5a40]',
-      badgeClass: 'bg-cream text-ink'
+      badgeClass: 'bg-stage-text text-stage'
     }
   ];
 

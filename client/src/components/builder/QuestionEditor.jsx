@@ -244,7 +244,7 @@ export default function QuestionEditor({ question, onChange, validationError }) 
                       aria-pressed={opt.isCorrect}
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         opt.isCorrect
-                          ? 'border-signal-green bg-signal-green text-cream'
+                          ? 'border-signal-green bg-signal-green text-onaccent'
                           : 'border-ink-line text-ink-muted hover:border-ink-muted'
                       }`}
                     >

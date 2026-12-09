@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
@@ -9,18 +10,34 @@ export default {
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace']
       },
       colors: {
-        paper: '#f5f0e5',
-        cream: '#fbf7ee',
+        paper: 'rgb(var(--color-paper) / <alpha-value>)',
+        cream: 'rgb(var(--color-cream) / <alpha-value>)',
         ink: {
-          DEFAULT: '#1c1915',
-          soft: '#544c42',
-          muted: '#756b5e',
-          line: '#d9cfbe'
+          DEFAULT: 'rgb(var(--color-ink) / <alpha-value>)',
+          soft: 'rgb(var(--color-ink-soft) / <alpha-value>)',
+          muted: 'rgb(var(--color-ink-muted) / <alpha-value>)',
+          line: 'rgb(var(--color-ink-line) / <alpha-value>)'
         },
         accent: {
-          DEFAULT: '#b93a22',
-          dark: '#972d18',
-          soft: '#f2d7cd'
+          DEFAULT: 'rgb(var(--color-accent) / <alpha-value>)',
+          dark: 'rgb(var(--color-accent-dark) / <alpha-value>)',
+          soft: 'rgb(var(--color-accent-soft) / <alpha-value>)',
+          ink: 'rgb(var(--color-accent-ink) / <alpha-value>)'
+        },
+        onaccent: 'rgb(var(--color-onaccent) / <alpha-value>)',
+        danger: {
+          DEFAULT: 'rgb(var(--color-danger) / <alpha-value>)',
+          dark: 'rgb(var(--color-danger-dark) / <alpha-value>)'
+        },
+        success: {
+          DEFAULT: 'rgb(var(--color-success) / <alpha-value>)',
+          dark: 'rgb(var(--color-success-dark) / <alpha-value>)'
+        },
+        signal: {
+          red: 'rgb(var(--color-signal-red) / <alpha-value>)',
+          blue: 'rgb(var(--color-signal-blue) / <alpha-value>)',
+          gold: 'rgb(var(--color-signal-gold) / <alpha-value>)',
+          green: 'rgb(var(--color-signal-green) / <alpha-value>)'
         },
         stage: {
           DEFAULT: '#16120e',
@@ -28,12 +45,6 @@ export default {
           line: '#3b3128',
           text: '#f4ecdc',
           muted: '#a99c89'
-        },
-        signal: {
-          red: '#b23a2b',
-          blue: '#2f5d9e',
-          gold: '#8f620e',
-          green: '#3f6b47'
         }
       },
       borderRadius: {

@@ -2,6 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --color-paper: 245 240 229;
+  --color-cream: 251 247 238;
+  --color-ink: 28 25 21;
+  --color-ink-soft: 84 76 66;
+  --color-ink-muted: 117 107 94;
+  --color-ink-line: 217 207 190;
+  --color-accent: 185 58 34;
+  --color-accent-dark: 151 45 24;
+  --color-accent-soft: 242 215 205;
+  --color-accent-ink: 185 58 34;
+  --color-onaccent: 251 247 238;
+  --color-danger: 166 58 42;
+  --color-danger-dark: 134 44 31;
+  --color-success: 63 107 71;
+  --color-success-dark: 51 88 58;
+  --color-signal-red: 178 58 43;
+  --color-signal-blue: 47 93 158;
+  --color-signal-gold: 143 98 14;
+  --color-signal-green: 63 107 71;
+  --color-scroll: 207 195 175;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-paper: 20 18 15;
+  --color-cream: 28 25 21;
+  --color-ink: 242 235 221;
+  --color-ink-soft: 201 191 174;
+  --color-ink-muted: 156 144 128;
+  --color-ink-line: 58 51 42;
+  --color-accent: 185 58 34;
+  --color-accent-dark: 151 45 24;
+  --color-accent-soft: 58 33 26;
+  --color-accent-ink: 229 138 114;
+  --color-onaccent: 251 247 238;
+  --color-danger: 166 58 42;
+  --color-danger-dark: 134 44 31;
+  --color-success: 63 107 71;
+  --color-success-dark: 51 88 58;
+  --color-signal-red: 224 122 104;
+  --color-signal-blue: 130 169 221;
+  --color-signal-gold: 217 173 85;
+  --color-signal-green: 143 185 154;
+  --color-scroll: 90 79 66;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -9,15 +57,16 @@
 
   body {
     font-family: 'Instrument Sans', system-ui, sans-serif;
-    background-color: #f5f0e5;
-    color: #1c1915;
+    background-color: rgb(var(--color-paper));
+    color: rgb(var(--color-ink));
     min-height: 100vh;
     overflow-x: hidden;
+    transition: background-color 160ms ease, color 160ms ease;
   }
 
   ::selection {
-    background-color: #b93a22;
-    color: #fbf7ee;
+    background-color: rgb(var(--color-accent));
+    color: rgb(var(--color-onaccent));
   }
 
   :focus-visible {
@@ -51,14 +100,14 @@
 @layer components {
   /* Paper surfaces ------------------------------------------------------- */
   .qb-card {
-    background-color: #fbf7ee;
-    border: 1px solid #d9cfbe;
+    background-color: rgb(var(--color-cream));
+    border: 1px solid rgb(var(--color-ink-line));
     border-radius: 14px;
   }
 
   .qb-panel {
-    background-color: #f1eadc;
-    border: 1px solid #d9cfbe;
+    background-color: rgb(var(--color-paper));
+    border: 1px solid rgb(var(--color-ink-line));
     border-radius: 14px;
   }
 
@@ -81,77 +130,81 @@
     width: 100%;
     height: 44px;
     border-radius: 9px;
-    border: 1px solid #d9cfbe;
-    background-color: #fffdf8;
+    border: 1px solid rgb(var(--color-ink-line));
+    background-color: rgb(var(--color-cream));
     padding: 0 12px;
     font-size: 14px;
-    color: #1c1915;
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    color: rgb(var(--color-ink));
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
   }
 
   .qb-input::placeholder {
-    color: #756b5e;
+    color: rgb(var(--color-ink-muted));
   }
 
   .qb-input:focus {
     outline: none;
-    border-color: #b93a22;
-    box-shadow: 0 0 0 3px rgba(185, 58, 34, 0.14);
+    border-color: rgb(var(--color-accent));
+    box-shadow: 0 0 0 3px rgb(var(--color-accent) / 0.14);
   }
 
   .qb-input[aria-invalid='true'] {
-    border-color: #b23a2b;
-    box-shadow: 0 0 0 3px rgba(178, 58, 43, 0.14);
+    border-color: rgb(var(--color-signal-red));
+    box-shadow: 0 0 0 3px rgb(var(--color-signal-red) / 0.14);
   }
 
   .qb-textarea {
     width: 100%;
     border-radius: 9px;
-    border: 1px solid #d9cfbe;
-    background-color: #fffdf8;
+    border: 1px solid rgb(var(--color-ink-line));
+    background-color: rgb(var(--color-cream));
     padding: 10px 12px;
     font-size: 14px;
-    color: #1c1915;
+    color: rgb(var(--color-ink));
     line-height: 1.5;
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
   }
 
   .qb-textarea::placeholder {
-    color: #756b5e;
+    color: rgb(var(--color-ink-muted));
   }
 
   .qb-textarea:focus {
     outline: none;
-    border-color: #b93a22;
-    box-shadow: 0 0 0 3px rgba(185, 58, 34, 0.14);
+    border-color: rgb(var(--color-accent));
+    box-shadow: 0 0 0 3px rgb(var(--color-accent) / 0.14);
   }
 
   .qb-select {
     height: 44px;
     border-radius: 9px;
-    border: 1px solid #d9cfbe;
-    background-color: #fffdf8;
+    border: 1px solid rgb(var(--color-ink-line));
+    background-color: rgb(var(--color-cream));
     padding: 0 34px 0 12px;
     font-size: 14px;
-    color: #1c1915;
+    color: rgb(var(--color-ink));
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23756b5e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 12px center;
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  .dark .qb-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23c9bfae' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
   .qb-select:focus {
     outline: none;
-    border-color: #b93a22;
-    box-shadow: 0 0 0 3px rgba(185, 58, 34, 0.14);
+    border-color: rgb(var(--color-accent));
+    box-shadow: 0 0 0 3px rgb(var(--color-accent) / 0.14);
   }
 
   .qb-label {
     display: block;
     font-size: 12px;
     font-weight: 500;
-    color: #544c42;
+    color: rgb(var(--color-ink-soft));
   }
 
   /* Table ---------------------------------------------------------------- */
@@ -163,17 +216,17 @@
   }
 
   .qb-table thead th {
-    border-bottom: 1px solid #d9cfbe;
+    border-bottom: 1px solid rgb(var(--color-ink-line));
     padding: 10px 16px;
     font-size: 12px;
     font-weight: 500;
-    color: #544c42;
+    color: rgb(var(--color-ink-soft));
     white-space: nowrap;
   }
 
   .qb-table tbody td,
   .qb-table tbody th {
-    border-bottom: 1px solid rgba(217, 207, 190, 0.6);
+    border-bottom: 1px solid rgb(var(--color-ink-line) / 0.6);
     padding: 12px 16px;
     vertical-align: middle;
   }
@@ -184,14 +237,14 @@
   }
 
   .qb-table tbody tr:hover {
-    background-color: rgba(28, 25, 21, 0.03);
+    background-color: rgb(var(--color-ink) / 0.03);
   }
 
   /* Ticket stub signature ------------------------------------------------ */
   .qb-ticket {
     position: relative;
-    background-color: #fbf7ee;
-    border: 1px solid #d9cfbe;
+    background-color: rgb(var(--color-cream));
+    border: 1px solid rgb(var(--color-ink-line));
     border-radius: 16px;
   }
 
@@ -203,8 +256,8 @@
     width: 18px;
     height: 18px;
     border-radius: 999px;
-    background-color: #f5f0e5;
-    border: 1px solid #d9cfbe;
+    background-color: rgb(var(--color-paper));
+    border: 1px solid rgb(var(--color-ink-line));
     transform: translateY(-50%);
   }
 
@@ -219,7 +272,7 @@
   }
 
   .qb-perforation {
-    border-top: 1px dashed #cfc3af;
+    border-top: 1px dashed rgb(var(--color-ink-line));
   }
 
   /* Answer tiles --------------------------------------------------------- */
@@ -250,12 +303,12 @@
   }
 
   .qb-rule {
-    border-top: 1px solid #d9cfbe;
+    border-top: 1px solid rgb(var(--color-ink-line));
   }
 
   .qb-scroll {
     scrollbar-width: thin;
-    scrollbar-color: #cfc3af transparent;
+    scrollbar-color: rgb(var(--color-scroll)) transparent;
   }
 
   .qb-scroll::-webkit-scrollbar {
@@ -264,7 +317,7 @@
   }
 
   .qb-scroll::-webkit-scrollbar-thumb {
-    background-color: #cfc3af;
+    background-color: rgb(var(--color-scroll));
     border-radius: 999px;
   }
 }

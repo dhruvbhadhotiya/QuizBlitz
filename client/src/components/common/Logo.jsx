@@ -10,7 +10,7 @@ export default function Logo({ to = '/', size = 'md', tone = 'default' }) {
 
   return (
     <Link to={to} className="inline-flex items-center gap-2" aria-label="QuizBlitz home">
-      <span className="flex h-8 w-8 items-center justify-center rounded-control bg-accent text-cream">
+      <span className="flex h-8 w-8 items-center justify-center rounded-control bg-accent text-onaccent">
         <Zap className={`${sizes.icon} fill-current`} strokeWidth={1.5} />
       </span>
       <span

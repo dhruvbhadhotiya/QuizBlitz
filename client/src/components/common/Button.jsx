@@ -10,13 +10,13 @@ export default function Button({
 }) {
   const variants = {
     primary:
-      'bg-accent text-cream border border-accent hover:bg-accent-dark hover:border-accent-dark shadow-[0_1px_0_rgba(0,0,0,0.08)]',
+      'bg-accent text-onaccent border border-accent hover:bg-accent-dark hover:border-accent-dark shadow-[0_1px_0_rgba(0,0,0,0.08)]',
     secondary:
       'bg-cream text-ink border border-ink-line hover:bg-paper',
     danger:
-      'bg-signal-red text-cream border border-signal-red hover:bg-[#972d18]',
+      'bg-danger text-onaccent border border-danger hover:bg-danger-dark',
     success:
-      'bg-signal-green text-cream border border-signal-green hover:bg-[#33583a]',
+      'bg-success text-onaccent border border-success hover:bg-success-dark',
     ghost:
       'bg-transparent text-ink-soft border border-transparent hover:bg-ink/5 hover:text-ink'
   };

@@ -4,6 +4,7 @@ import { ChevronDown, History, LayoutGrid, Library, LogOut, Menu, Shield, X } fr
 import { useAuth } from '../../hooks/useAuth.js';
 import Logo from './Logo.jsx';
 import Button from './Button.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -97,41 +98,45 @@ export default function Navbar() {
           )}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          {!isAuthenticated ? (
-            <>
-              <Link
-                to="/login"
-                className="text-[13px] font-medium text-ink-soft transition-colors hover:text-ink"
-              >
-                Log in
-              </Link>
-              <Link to="/register">
-                <Button size="sm">Create account</Button>
-              </Link>
-            </>
-          ) : (
-            <div className="flex items-center gap-3">
-              <div className="text-right leading-tight">
-                <p className="text-[13px] font-medium text-ink">{user?.name}</p>
-                <p className="font-mono text-[11px] text-ink-muted">{user?.role}</p>
+        <div className="flex items-center gap-2 md:gap-3">
+          <div className="hidden items-center gap-3 md:flex">
+            {!isAuthenticated ? (
+              <>
+                <Link
+                  to="/login"
+                  className="text-[13px] font-medium text-ink-soft transition-colors hover:text-ink"
+                >
+                  Log in
+                </Link>
+                <Link to="/register">
+                  <Button size="sm">Create account</Button>
+                </Link>
+              </>
+            ) : (
+              <div className="flex items-center gap-3">
+                <div className="text-right leading-tight">
+                  <p className="text-[13px] font-medium text-ink">{user?.name}</p>
+                  <p className="font-mono text-[11px] text-ink-muted">{user?.role}</p>
+                </div>
+                <Button variant="secondary" size="sm" onClick={handleLogout}>
+                  <LogOut className="h-4 w-4" strokeWidth={1.5} /> Log out
+                </Button>
               </div>
-              <Button variant="secondary" size="sm" onClick={handleLogout}>
-                <LogOut className="h-4 w-4" strokeWidth={1.5} /> Log out
-              </Button>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
-        <button
-          type="button"
-          onClick={() => setMenuOpen(prev => !prev)}
-          className="rounded-control p-2 text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink md:hidden"
-          aria-label="Toggle navigation"
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
-        </button>
+          <ThemeToggle />
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen(prev => !prev)}
+            className="rounded-control p-2 text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink md:hidden"
+            aria-label="Toggle navigation"
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
@@ -155,7 +160,7 @@ export default function Navbar() {
               <Link
                 to="/register"
                 onClick={() => setMenuOpen(false)}
-                className="mt-2 block rounded-control bg-accent px-3 py-2 text-center text-sm font-medium text-cream"
+                className="mt-2 block rounded-control bg-accent px-3 py-2 text-center text-sm font-medium text-onaccent"
               >
                 Create account
               </Link>

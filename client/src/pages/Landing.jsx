@@ -72,7 +72,7 @@ export default function Landing() {
             <p className="font-mono text-[11px] text-ink-muted">Live quiz nights</p>
             <h1 className="mt-3 font-display text-[2.9rem] leading-[1.02] text-ink sm:text-[3.5rem]">
               Bring the room{' '}
-              <span className="mt-1 block text-accent">to life</span>
+              <span className="mt-1 block text-accent-ink">to life</span>
             </h1>
             <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink-soft sm:text-base">
               One screen runs the show. Everyone else plays from their phone. Build the questions,
@@ -92,7 +92,7 @@ export default function Landing() {
                 {savedSession?.playerToken && savedSession?.pin && (
                   <Link
                     to="/play"
-                    className="text-right text-xs font-medium text-accent hover:text-accent-dark"
+                    className="text-right text-xs font-medium text-accent-ink hover:text-accent-ink/80"
                   >
                     Rejoin #{savedSession.pin}
                     <span className="block text-ink-muted">{savedSession.nickname}</span>
@@ -119,7 +119,7 @@ export default function Landing() {
                 />
                 <button
                   type="submit"
-                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-control bg-accent px-5 text-sm font-medium text-cream transition-colors hover:bg-accent-dark active:scale-[0.99]"
+                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-control bg-accent px-5 text-sm font-medium text-onaccent transition-colors hover:bg-accent-dark active:scale-[0.99]"
                 >
                   Join Game <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
                 </button>
@@ -146,7 +146,7 @@ export default function Landing() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="qb-stage rounded-panel p-4 sm:p-6">
+            <div className="qb-stage rounded-panel p-4 ring-1 ring-stage-line/60 sm:p-6">
               <div className="flex items-center justify-between gap-3 border-b border-stage-line pb-3">
                 <span className="inline-flex items-center gap-1.5 rounded-control border border-stage-line px-2.5 py-1 font-mono text-[11px] text-stage-muted">
                   <span className="h-1.5 w-1.5 rounded-full bg-signal-red" /> Live
@@ -212,7 +212,7 @@ export default function Landing() {
             <ol className="mt-6 grid gap-6 sm:grid-cols-3">
               {HOW_IT_WORKS.map((step, index) => (
                 <li key={step.title} className="border-t border-ink-line pt-4">
-                  <span className="qb-figure text-sm text-accent">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="qb-figure text-sm text-accent-ink">{String(index + 1).padStart(2, '0')}</span>
                   <h3 className="mt-2 text-lg font-medium text-ink">{step.title}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{step.description}</p>
                 </li>

@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import toast from 'react-hot-toast';
 import { gameService } from '../../services/gameService.js';
+import { useTheme } from '../../contexts/ThemeContext.jsx';
 import Navbar from '../../components/common/Navbar.jsx';
 import Card from '../../components/common/Card.jsx';
 import Button from '../../components/common/Button.jsx';
@@ -20,6 +21,7 @@ import Spinner from '../../components/common/Spinner.jsx';
 
 export default function Report() {
   const { gameId } = useParams();
+  const { theme } = useTheme();
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notReady, setNotReady] = useState(false);
@@ -68,6 +70,28 @@ export default function Report() {
       text: q.text
     }));
   }, [report]);
+
+  const chartTheme = theme === 'dark'
+    ? {
+        grid: '#3a332a',
+        axis: '#9c9080',
+        axisLine: '#3a332a',
+        tooltipBg: '#1c1915',
+        tooltipBorder: '#3a332a',
+        tooltipText: '#f2ebdd',
+        bar: '#e58a72',
+        cursor: 'rgba(242, 235, 221, 0.06)'
+      }
+    : {
+        grid: '#e6dcc9',
+        axis: '#756b5e',
+        axisLine: '#d9cfbe',
+        tooltipBg: '#fbf7ee',
+        tooltipBorder: '#d9cfbe',
+        tooltipText: '#1c1915',
+        bar: '#b93a22',
+        cursor: 'rgba(28, 25, 21, 0.04)'
+      };
 
   const toggleSort = column => {
     setPage(1);
@@ -165,32 +189,32 @@ export default function Report() {
                 <div className="h-72 w-full px-3 py-4">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
-                      <CartesianGrid stroke="#e6dcc9" vertical={false} />
+                      <CartesianGrid stroke={chartTheme.grid} vertical={false} />
                       <XAxis
                         dataKey="name"
-                        stroke="#756b5e"
+                        stroke={chartTheme.axis}
                         fontSize={11}
                         tickLine={false}
-                        axisLine={{ stroke: '#d9cfbe' }}
+                        axisLine={{ stroke: chartTheme.axisLine }}
                       />
                       <YAxis
                         domain={[0, 100]}
-                        stroke="#756b5e"
+                        stroke={chartTheme.axis}
                         fontSize={11}
                         tickLine={false}
                         axisLine={false}
                       />
                       <Tooltip
-                        cursor={{ fill: 'rgba(28, 25, 21, 0.04)' }}
+                        cursor={{ fill: chartTheme.cursor }}
                         contentStyle={{
-                          backgroundColor: '#fbf7ee',
-                          borderColor: '#d9cfbe',
+                          backgroundColor: chartTheme.tooltipBg,
+                          borderColor: chartTheme.tooltipBorder,
                           borderRadius: '9px',
                           fontSize: '12px',
-                          color: '#1c1915'
+                          color: chartTheme.tooltipText
                         }}
                       />
-                      <Bar dataKey="accuracy" fill="#b93a22" radius={[3, 3, 0, 0]} maxBarSize={44} />
+                      <Bar dataKey="accuracy" fill={chartTheme.bar} radius={[3, 3, 0, 0]} maxBarSize={44} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

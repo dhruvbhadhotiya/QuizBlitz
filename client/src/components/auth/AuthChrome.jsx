@@ -1,9 +1,10 @@
 import { ArrowRight, Check, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import ThemeToggle from '../common/ThemeToggle.jsx';
 
 export function BoltLogo({ className = 'h-7 w-7' }) {
   return (
-    <span className={`inline-flex items-center justify-center rounded-control bg-accent text-cream ${className}`}>
+    <span className={`inline-flex items-center justify-center rounded-control bg-accent text-onaccent ${className}`}>
       <Zap className="h-[60%] w-[60%] fill-current" strokeWidth={1.5} aria-hidden="true" />
     </span>
   );
@@ -50,29 +51,32 @@ export function AuthPageShell({ showLoginHeaderButton = false, footerRightItem, 
             <span className="font-display text-xl font-semibold tracking-tight text-ink">QuizBlitz</span>
           </Link>
 
-          {showLoginHeaderButton ? (
-            <div className="flex items-center gap-4">
-              <Link
-                to="/login"
-                className="text-[13px] font-medium text-ink-soft transition-colors hover:text-ink"
-              >
-                Log in
-              </Link>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
+            {showLoginHeaderButton ? (
+              <div className="flex items-center gap-4">
+                <Link
+                  to="/login"
+                  className="hidden text-[13px] font-medium text-ink-soft transition-colors hover:text-ink sm:inline"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/register"
+                  className="inline-flex h-9 items-center rounded-control bg-accent px-4 text-[13px] font-medium text-onaccent transition-colors hover:bg-accent-dark"
+                >
+                  Create account
+                </Link>
+              </div>
+            ) : (
               <Link
                 to="/register"
-                className="inline-flex h-9 items-center rounded-control bg-accent px-4 text-[13px] font-medium text-cream transition-colors hover:bg-accent-dark"
+                className="inline-flex h-9 items-center gap-1.5 rounded-control bg-accent px-4 text-[13px] font-medium text-onaccent transition-colors hover:bg-accent-dark"
               >
-                Create account
+                Create account <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
               </Link>
-            </div>
-          ) : (
-            <Link
-              to="/register"
-              className="inline-flex h-9 items-center gap-1.5 rounded-control bg-accent px-4 text-[13px] font-medium text-cream transition-colors hover:bg-accent-dark"
-            >
-              Create account <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
-            </Link>
-          )}
+            )}
+          </div>
         </div>
       </header>
 
@@ -148,7 +152,7 @@ export function AuthSocialSection({
         {promptText}{' '}
         <Link
           to={linkTo}
-          className="inline-flex items-center gap-1 font-medium text-accent hover:text-accent-dark"
+          className="inline-flex items-center gap-1 font-medium text-accent-ink hover:text-accent-ink/80"
         >
           {linkLabel} <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
         </Link>
@@ -166,7 +170,7 @@ const SAMPLE_PLAYERS = [
 
 export function NightScorecard({ pin = '482 913', label = 'Lobby open' }) {
   return (
-    <div className="qb-stage rounded-panel p-5 sm:p-6">
+    <div className="qb-stage rounded-panel p-5 ring-1 ring-stage-line/60 sm:p-6">
       <div className="flex items-center justify-between border-b border-stage-line pb-4">
         <div>
           <p className="font-mono text-[11px] text-stage-muted">{label}</p>

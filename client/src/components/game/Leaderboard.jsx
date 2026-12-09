@@ -28,11 +28,11 @@ export default function Leaderboard({ players = [] }) {
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-control font-mono text-sm ${
                       player.rank === 1
-                        ? 'bg-accent text-cream'
+                        ? 'bg-accent text-stage-text'
                         : player.rank === 2
-                          ? 'bg-cream text-ink'
+                          ? 'bg-stage-text text-stage'
                           : player.rank === 3
-                            ? 'bg-[#4a3b2a] text-cream'
+                            ? 'bg-[#4a3b2a] text-stage-text'
                             : 'border border-stage-line text-stage-muted'
                     }`}
                   >

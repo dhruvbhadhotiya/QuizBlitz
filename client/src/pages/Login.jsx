@@ -181,7 +181,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setForgotOpen(true)}
-                className="font-medium text-accent transition-colors hover:text-accent-dark"
+                className="font-medium text-accent-ink transition-colors hover:text-accent-ink/80"
               >
                 Forgot password
               </button>
@@ -205,7 +205,7 @@ export default function Login() {
         <p className="text-sm leading-relaxed text-ink-soft">
           Self-service password reset is not configured on this server. Create a new host account on
           the{' '}
-          <Link to="/register" className="font-medium text-accent underline underline-offset-2">
+          <Link to="/register" className="font-medium text-accent-ink underline underline-offset-2">
             Create account
           </Link>{' '}
           page, or ask your administrator to check your account status.

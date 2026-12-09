@@ -52,11 +52,11 @@ export default function App() {
           position="top-right"
           toastOptions={{
             style: {
-              background: '#fbf7ee',
-              color: '#1c1915',
-              border: '1px solid #d9cfbe',
+              background: 'rgb(var(--color-cream))',
+              color: 'rgb(var(--color-ink))',
+              border: '1px solid rgb(var(--color-ink-line))',
               borderRadius: '10px',
-              boxShadow: '0 12px 30px rgba(28, 25, 21, 0.12)'
+              boxShadow: '0 12px 30px rgba(0, 0, 0, 0.16)'
             }
           }}
         />

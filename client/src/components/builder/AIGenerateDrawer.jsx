@@ -172,7 +172,7 @@ export default function AIGenerateDrawer({ open, onClose, onApproveQuestions }) 
       >
         <div className="flex items-center justify-between border-b border-ink-line px-5 py-4">
           <div className="flex items-center gap-2">
-            <ListPlus className="h-5 w-5 text-accent" strokeWidth={1.6} />
+            <ListPlus className="h-5 w-5 text-accent-ink" strokeWidth={1.6} />
             <h2 className="font-display text-xl text-ink">AI question generator</h2>
           </div>
           <button
@@ -298,7 +298,7 @@ export default function AIGenerateDrawer({ open, onClose, onApproveQuestions }) 
                     onClick={() => toggleType(t)}
                     className={`h-8 rounded-control border px-2.5 font-mono text-[11px] transition-colors ${
                       types.includes(t)
-                        ? 'border-accent/40 bg-accent-soft/50 text-accent-dark'
+                        ? 'border-accent/40 bg-accent-soft/50 text-accent-ink'
                         : 'border-ink-line bg-cream text-ink-muted hover:text-ink'
                     }`}
                   >

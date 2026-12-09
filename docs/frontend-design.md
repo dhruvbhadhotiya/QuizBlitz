@@ -14,7 +14,7 @@ The client was rebuilt around one direction instead of a default dark/gradient t
 
 Defined in `client/tailwind.config.js` and `client/src/index.css`.
 
-| Role | Value |
+| Role | Light |
 | --- | --- |
 | Page paper | `#f5f0e5` |
 | Raised paper | `#fbf7ee` |
@@ -22,7 +22,7 @@ Defined in `client/tailwind.config.js` and `client/src/index.css`.
 | Secondary ink | `#544c42` |
 | Muted ink | `#756b5e` |
 | Hairline | `#d9cfbe` |
-| Accent | `#b93a22` |
+| Accent fill | `#b93a22` |
 | Stage | `#16120e` |
 | Stage raised | `#211b15` |
 | Stage text | `#f4ecdc` |
@@ -31,6 +31,24 @@ Defined in `client/tailwind.config.js` and `client/src/index.css`.
 Type: Fraunces for display, Instrument Sans for interface, IBM Plex Mono for PINs, scores and counts.
 
 The four answer colours are semantic, not decoration. They only appear on answer tiles and reveal charts. Everything else uses the paper or stage neutral ramp and the single brick accent.
+
+## Dark mode
+
+Tailwind colours are CSS variables in `client/src/index.css`, so the surface system switches at once. `client/public/theme-init.js` sets `.dark` on `<html>` before first paint, then `ThemeProvider` keeps it in sync.
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Page | `#f5f0e5` | `#14120f` |
+| Raised | `#fbf7ee` | `#1c1915` |
+| Primary text | `#1c1915` | `#f2ebdd` |
+| Secondary text | `#544c42` | `#c9bfae` |
+| Muted text | `#756b5e` | `#9c9080` |
+| Hairline | `#d9cfbe` | `#3a332a` |
+| Accent ink | `#b93a22` | `#e58a72` |
+
+The accent fill stays brick red in both themes so cream text on primary and destructive buttons keeps its contrast. `accent-ink` is the mode-aware colour for links and icons. The live stage stays dark in both themes; only the studio, auth, reports and admin surfaces swap.
+
+Preference is stored under `qb-theme`, follows the OS until the user toggles, and updates the browser `theme-color` meta tag. The toggle lives in the app navbar and auth header.
 
 ## Surfaces
 

@@ -15,7 +15,7 @@ export default function Modal({ open, onClose, title, children, maxWidth = 'max-
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0907]/55 p-4"
       onClick={onClose}
       role="presentation"
     >

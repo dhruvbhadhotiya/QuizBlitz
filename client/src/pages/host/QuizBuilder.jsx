@@ -592,7 +592,7 @@ export default function QuizBuilder() {
                         }
                         className={`h-9 rounded-control border text-xs font-medium transition-colors ${
                           currentQuestion.pointsMultiplier === mult
-                            ? 'border-accent bg-accent-soft/60 text-accent-dark'
+                            ? 'border-accent bg-accent-soft/60 text-accent-ink'
                             : 'border-ink-line bg-cream text-ink-soft hover:bg-paper'
                         } disabled:opacity-40`}
                       >
