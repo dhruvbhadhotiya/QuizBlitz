@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, RefreshCw, Search, ShieldCheck, Users } from 'lucide-react';
+import { RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminService } from '../services/adminService.js';
 import { useAuth } from '../hooks/useAuth.js';
@@ -15,14 +15,12 @@ export default function Admin() {
   const [metrics, setMetrics] = useState({ liveGames: 0, playersOnline: 0, asOf: null });
   const [tab, setTab] = useState('users');
 
-  // Users state
   const [users, setUsers] = useState([]);
   const [userSearch, setUserSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
   const [activeFilter, setActiveFilter] = useState('');
   const [loadingUsers, setLoadingUsers] = useState(true);
 
-  // Moderation state
   const [quizzes, setQuizzes] = useState([]);
   const [quizSearch, setQuizSearch] = useState('');
   const [loadingModeration, setLoadingModeration] = useState(true);
@@ -89,9 +87,7 @@ export default function Admin() {
     try {
       const updated = await adminService.setUserActive(target.id, !target.isActive);
       setUsers(prev => prev.map(u => (u.id === target.id ? updated : u)));
-      toast.success(
-        updated.isActive ? `${updated.name} reactivated` : `${updated.name} deactivated`
-      );
+      toast.success(updated.isActive ? `${updated.name} reactivated` : `${updated.name} deactivated`);
     } catch (err) {
       toast.error(err.message || 'Could not update user status');
     }
@@ -126,146 +122,149 @@ export default function Admin() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col bg-paper">
       <Navbar />
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-3xl font-bold text-white">Admin Console</h1>
-            <p className="text-sm text-slate-300">
-              Monitor live games, manage user access, and moderate public quizzes.
+            <p className="font-mono text-[11px] text-ink-muted">Operations</p>
+            <h1 className="mt-1 font-display text-3xl text-ink">Admin console</h1>
+            <p className="mt-1 text-sm text-ink-soft">
+              Monitor live games, manage access, and moderate public quizzes.
             </p>
           </div>
           <Button variant="secondary" size="sm" onClick={loadMetrics}>
-            <RefreshCw className="h-4 w-4" /> Refresh Metrics
+            <RefreshCw className="h-4 w-4" strokeWidth={1.6} /> Refresh metrics
           </Button>
         </div>
 
-        {/* Live Metrics */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Card className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Live Games
+        <div className="mt-6 grid grid-cols-3 divide-ink-line rounded-card border border-ink-line bg-cream sm:divide-x">
+          <div className="px-5 py-4">
+            <p className="flex items-center gap-1.5 text-xs text-ink-muted">
+              <span className="h-1.5 w-1.5 rounded-full bg-signal-green" /> Live games
             </p>
-            <p className="flex items-center gap-2 font-display text-3xl font-extrabold text-white">
-              <Activity className="h-6 w-6 text-emerald-400" /> {metrics.liveGames}
-            </p>
-          </Card>
-          <Card className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Players Online
-            </p>
-            <p className="flex items-center gap-2 font-display text-3xl font-extrabold text-violet-300">
-              <Users className="h-6 w-6 text-violet-300" /> {metrics.playersOnline}
-            </p>
-          </Card>
-          <Card className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Last Updated
-            </p>
-            <p className="font-display text-lg font-bold text-white">
+            <p className="qb-figure mt-1 text-2xl text-ink">{metrics.liveGames}</p>
+          </div>
+          <div className="px-5 py-4">
+            <p className="text-xs text-ink-muted">Players online</p>
+            <p className="qb-figure mt-1 text-2xl text-ink">{metrics.playersOnline}</p>
+          </div>
+          <div className="px-5 py-4">
+            <p className="text-xs text-ink-muted">Last updated</p>
+            <p className="qb-figure mt-1 text-base text-ink">
               {metrics.asOf ? new Date(metrics.asOf).toLocaleTimeString() : '—'}
             </p>
-          </Card>
+          </div>
         </div>
 
-        {/* Tabs */}
-        <div className="inline-flex gap-2 rounded-2xl border border-white/10 bg-[#0D0828] p-1.5">
+        <div className="mt-6 flex gap-1 border-b border-ink-line">
           <button
             type="button"
             onClick={() => setTab('users')}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              tab === 'users' ? 'bg-violet-600 text-white' : 'text-slate-300 hover:text-white'
+            className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+              tab === 'users'
+                ? 'border-accent text-ink'
+                : 'border-transparent text-ink-soft hover:text-ink'
             }`}
           >
-            Users ({users.length})
+            Users <span className="font-mono text-xs text-ink-muted">({users.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setTab('moderation')}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              tab === 'moderation' ? 'bg-violet-600 text-white' : 'text-slate-300 hover:text-white'
+            className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+              tab === 'moderation'
+                ? 'border-accent text-ink'
+                : 'border-transparent text-ink-soft hover:text-ink'
             }`}
           >
-            Public Quiz Moderation ({quizzes.length})
+            Public quizzes <span className="font-mono text-xs text-ink-muted">({quizzes.length})</span>
           </button>
         </div>
 
         {tab === 'users' ? (
-          <div className="space-y-4">
-            <Card className="grid gap-3 p-4 sm:grid-cols-12">
+          <div className="mt-5 space-y-4">
+            <div className="grid gap-3 sm:grid-cols-12">
               <div className="relative sm:col-span-6">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" strokeWidth={1.6} />
                 <input
                   type="text"
-                  placeholder="Search by name or email..."
+                  aria-label="Search users"
+                  placeholder="Search by name or email"
                   value={userSearch}
                   onChange={e => setUserSearch(e.target.value)}
-                  className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-400 outline-none focus:border-violet-400"
+                  className="qb-input pl-9"
                 />
               </div>
               <select
+                aria-label="Filter by role"
                 value={roleFilter}
                 onChange={e => setRoleFilter(e.target.value)}
-                className="sm:col-span-3 rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 px-3 py-2.5 text-sm text-white outline-none"
+                className="qb-select sm:col-span-3"
               >
                 <option value="">All roles</option>
-                <option value="HOST">HOST</option>
-                <option value="ADMIN">ADMIN</option>
+                <option value="HOST">Host</option>
+                <option value="ADMIN">Admin</option>
               </select>
               <select
+                aria-label="Filter by status"
                 value={activeFilter}
                 onChange={e => setActiveFilter(e.target.value)}
-                className="sm:col-span-3 rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 px-3 py-2.5 text-sm text-white outline-none"
+                className="qb-select sm:col-span-3"
               >
                 <option value="">All statuses</option>
                 <option value="true">Active only</option>
                 <option value="false">Deactivated only</option>
               </select>
-            </Card>
+            </div>
 
             {loadingUsers ? (
-              <Spinner label="Loading users..." />
+              <Spinner label="Loading users" />
             ) : (
-              <Card className="overflow-x-auto p-0">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-slate-400">
+              <Card className="overflow-x-auto">
+                <table className="qb-table">
+                  <thead>
                     <tr>
-                      <th className="px-5 py-3.5">Name</th>
-                      <th className="px-5 py-3.5">Email</th>
-                      <th className="px-5 py-3.5">Role</th>
-                      <th className="px-5 py-3.5">Status</th>
-                      <th className="px-5 py-3.5 text-right">Action</th>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th className="text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/10">
+                  <tbody>
                     {users.map(u => {
                       const isSelf = u.id === currentUser?.id;
                       return (
-                        <tr key={u.id} className="hover:bg-white/5">
-                          <td className="px-5 py-3.5 font-semibold text-white">{u.name}</td>
-                          <td className="px-5 py-3.5 text-slate-300">{u.email}</td>
-                          <td className="px-5 py-3.5">
-                            <select aria-label={`Role for ${u.name}`} value={u.role} disabled={isSelf}
+                        <tr key={u.id}>
+                          <td className="font-medium text-ink">{u.name}</td>
+                          <td className="text-ink-soft">{u.email}</td>
+                          <td>
+                            <select
+                              aria-label={`Role for ${u.name}`}
+                              value={u.role}
+                              disabled={isSelf}
                               onChange={e => changeUserRole(u, e.target.value)}
-                              className="rounded-lg border border-white/20 bg-slate-900 px-2 py-1 text-white disabled:opacity-60">
+                              className="qb-select h-8 py-0 text-xs disabled:opacity-60"
+                            >
                               <option value="HOST">HOST</option>
                               <option value="ADMIN">ADMIN</option>
                             </select>
                           </td>
-                          <td className="px-5 py-3.5">
+                          <td>
                             <Badge tone={u.isActive ? 'emerald' : 'rose'}>
                               {u.isActive ? 'Active' : 'Disabled'}
                             </Badge>
                           </td>
-                          <td className="px-5 py-3.5 text-right">
+                          <td className="text-right">
                             <Button
                               size="sm"
-                              variant={u.isActive ? 'danger' : 'success'}
+                              variant="secondary"
                               disabled={isSelf}
                               onClick={() => toggleUserActive(u)}
+                              className={u.isActive ? 'text-signal-red' : ''}
                             >
-                              {isSelf ? 'Current Admin' : u.isActive ? 'Deactivate' : 'Activate'}
+                              {isSelf ? 'Current admin' : u.isActive ? 'Deactivate' : 'Activate'}
                             </Button>
                           </td>
                         </tr>
@@ -277,54 +276,49 @@ export default function Admin() {
             )}
           </div>
         ) : (
-          <div className="space-y-4">
-            <Card className="p-4">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Search public quizzes..."
-                  value={quizSearch}
-                  onChange={e => setQuizSearch(e.target.value)}
-                  className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-400 outline-none focus:border-violet-400"
-                />
-              </div>
-            </Card>
+          <div className="mt-5 space-y-4">
+            <div className="relative max-w-md">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" strokeWidth={1.6} />
+              <input
+                type="text"
+                aria-label="Search public quizzes"
+                placeholder="Search public quizzes"
+                value={quizSearch}
+                onChange={e => setQuizSearch(e.target.value)}
+                className="qb-input pl-9"
+              />
+            </div>
 
             {loadingModeration ? (
-              <Spinner label="Loading public quizzes..." />
+              <Spinner label="Loading public quizzes" />
             ) : (
-              <Card className="overflow-x-auto p-0">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-slate-400">
+              <Card className="overflow-x-auto">
+                <table className="qb-table">
+                  <thead>
                     <tr>
-                      <th className="px-5 py-3.5">Title</th>
-                      <th className="px-5 py-3.5">Subject</th>
-                      <th className="px-5 py-3.5">Moderation</th>
-                      <th className="px-5 py-3.5">Reason</th>
-                      <th className="px-5 py-3.5 text-right">Action</th>
+                      <th>Title</th>
+                      <th>Subject</th>
+                      <th>Moderation</th>
+                      <th>Reason</th>
+                      <th className="text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/10">
+                  <tbody>
                     {quizzes.map(q => {
                       const status = q.moderationStatus || 'APPROVED';
                       const tone =
-                        status === 'REMOVED'
-                          ? 'rose'
-                          : status === 'FLAGGED'
-                            ? 'amber'
-                            : 'emerald';
+                        status === 'REMOVED' ? 'rose' : status === 'FLAGGED' ? 'amber' : 'emerald';
                       return (
-                        <tr key={q._id} className="hover:bg-white/5">
-                          <td className="px-5 py-3.5 font-semibold text-white">{q.title}</td>
-                          <td className="px-5 py-3.5 text-slate-300">{q.subject || '—'}</td>
-                          <td className="px-5 py-3.5">
+                        <tr key={q._id}>
+                          <td className="font-medium text-ink">{q.title}</td>
+                          <td className="text-ink-soft">{q.subject || '—'}</td>
+                          <td>
                             <Badge tone={tone}>{status}</Badge>
                           </td>
-                          <td className="px-5 py-3.5 text-xs text-slate-300">
+                          <td className="max-w-xs truncate text-xs text-ink-soft">
                             {q.moderationReason || '—'}
                           </td>
-                          <td className="px-5 py-3.5 text-right">
+                          <td className="text-right">
                             <Button
                               size="sm"
                               variant="secondary"
@@ -334,7 +328,7 @@ export default function Admin() {
                                 setModReason(q.moderationReason || '');
                               }}
                             >
-                              <ShieldCheck className="h-4 w-4" /> Review
+                              <ShieldCheck className="h-4 w-4" strokeWidth={1.6} /> Review
                             </Button>
                           </td>
                         </tr>
@@ -355,33 +349,35 @@ export default function Admin() {
       >
         <form onSubmit={submitModeration} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-300">Status</label>
+            <label htmlFor="mod-status" className="qb-label">Status</label>
             <select
+              id="mod-status"
               value={modStatus}
               onChange={e => setModStatus(e.target.value)}
-              className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D] px-3 py-2.5 text-sm text-white outline-none"
+              className="qb-select"
             >
-              <option value="APPROVED">APPROVED</option>
-              <option value="FLAGGED">FLAGGED</option>
-              <option value="REMOVED">REMOVED</option>
+              <option value="APPROVED">Approved</option>
+              <option value="FLAGGED">Flagged</option>
+              <option value="REMOVED">Removed</option>
             </select>
           </div>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-300">Reason (Optional)</label>
+            <label htmlFor="mod-reason" className="qb-label">Reason (optional)</label>
             <textarea
+              id="mod-reason"
               rows={3}
               maxLength={500}
               value={modReason}
               onChange={e => setModReason(e.target.value)}
-              placeholder="Explain why this quiz was approved, flagged, or removed..."
-              className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D] p-3 text-sm text-white outline-none"
+              placeholder="Explain why this quiz was approved, flagged, or removed"
+              className="qb-textarea"
             />
           </div>
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setModerateTarget(null)}>
               Cancel
             </Button>
-            <Button type="submit">Save Moderation</Button>
+            <Button type="submit">Save moderation</Button>
           </div>
         </form>
       </Modal>

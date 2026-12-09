@@ -11,7 +11,7 @@ export default function QuestionEditor({ question, onChange, validationError }) 
 
   if (!question) {
     return (
-      <Card className="p-8 text-center text-sm text-slate-300">
+      <Card className="p-8 text-center text-sm text-ink-soft">
         Select or add a question to start editing.
       </Card>
     );
@@ -86,37 +86,35 @@ export default function QuestionEditor({ question, onChange, validationError }) 
   };
 
   return (
-    <Card className="space-y-5 p-6">
+    <Card className="space-y-5 p-5 sm:p-6">
       {validationError && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-xs font-semibold text-rose-200">
+        <div
+          role="alert"
+          className="rounded-control border border-signal-red/30 bg-signal-red/10 px-3 py-2 text-xs font-medium text-signal-red"
+        >
           {validationError}
         </div>
       )}
 
-      {/* Question text */}
       <div className="space-y-1.5">
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
-          Question Prompt
-        </label>
+        <label htmlFor="question-prompt" className="qb-label">Question prompt</label>
         <textarea
+          id="question-prompt"
           rows={3}
           maxLength={500}
-          placeholder="Ask something crisp and classroom-friendly..."
+          placeholder="Ask something crisp and specific"
           value={question.text}
           onChange={e => onChange({ ...question, text: e.target.value })}
-          className="w-full rounded-2xl border border-violet-400/25 bg-[#0F0A2D]/90 p-3.5 text-base font-semibold text-white placeholder-slate-400 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-500/30"
+          className="qb-textarea text-base"
         />
       </div>
 
-      {/* Image */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-slate-300">
-            Question Image (Optional)
-          </label>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/15">
-            <ImagePlus className="h-4 w-4" />
-            {uploadingImage ? 'Uploading...' : 'Upload Image'}
+          <span className="qb-label">Question image (optional)</span>
+          <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border border-ink-line bg-cream px-2.5 text-xs font-medium text-ink transition-colors hover:bg-paper">
+            <ImagePlus className="h-3.5 w-3.5" strokeWidth={1.6} />
+            {uploadingImage ? 'Uploading' : 'Upload image'}
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
@@ -129,57 +127,58 @@ export default function QuestionEditor({ question, onChange, validationError }) 
 
         <input
           type="url"
-          placeholder="https://... (or upload above)"
+          aria-label="Question image URL"
+          placeholder="https://example.com/image.png"
           value={question.imageUrl || ''}
           onChange={e => onChange({ ...question, imageUrl: e.target.value })}
-          className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 px-3.5 py-2 text-xs text-white placeholder-slate-400 outline-none focus:border-violet-400"
+          className="qb-input"
         />
 
         {question.imageUrl && (
-          <div className="relative inline-block overflow-hidden rounded-xl border border-white/15">
+          <div className="inline-block overflow-hidden rounded-control border border-ink-line">
             <img
               src={question.imageUrl}
               alt="Question preview"
-              className="max-h-40 object-contain bg-black/30"
+              className="max-h-40 bg-paper object-contain"
             />
           </div>
         )}
       </div>
 
-      {/* Answer Options or Type Answer */}
       {question.type === 'TYPE_ANSWER' ? (
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-300">
-              Accepted Short Answers (Case & Spacing Normalized)
-            </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="qb-label">Accepted short answers</span>
             <Button
               size="sm"
               variant="secondary"
               onClick={addAcceptedAnswer}
               disabled={question.acceptedAnswers.length >= 20}
             >
-              <Plus className="h-3.5 w-3.5" /> Add Variant
+              <Plus className="h-3.5 w-3.5" strokeWidth={1.8} /> Add Variant
             </Button>
           </div>
+          <p className="text-xs text-ink-muted">Case and spacing are normalized when grading.</p>
           <div className="space-y-2">
             {question.acceptedAnswers.map((ans, idx) => (
               <div key={idx} className="flex items-center gap-2">
                 <input
                   type="text"
                   maxLength={200}
-                  placeholder={`Accepted answer #${idx + 1}`}
+                  aria-label={`Accepted answer ${idx + 1}`}
+                  placeholder={`Accepted answer ${idx + 1}`}
                   value={ans}
                   onChange={e => updateAcceptedAnswer(idx, e.target.value)}
-                  className="flex-1 rounded-xl border border-emerald-400/30 bg-[#0F0A2D]/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 outline-none focus:border-emerald-400"
+                  className="qb-input flex-1"
                 />
                 {question.acceptedAnswers.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeAcceptedAnswer(idx)}
-                    className="rounded-xl p-2 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300"
+                    className="rounded-control p-2 text-ink-muted transition-colors hover:bg-signal-red/10 hover:text-signal-red"
+                    title="Remove accepted answer"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4" strokeWidth={1.6} />
                   </button>
                 )}
               </div>
@@ -188,34 +187,37 @@ export default function QuestionEditor({ question, onChange, validationError }) 
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-300">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="qb-label">
               Options{' '}
-              {question.type === 'POLL'
-                ? '(Poll — no correct option)'
-                : question.type === 'MULTI'
-                  ? '(Select 2+ correct options)'
-                  : '(Mark 1 correct option)'}
-            </label>
+              <span className="font-normal text-ink-muted">
+                {question.type === 'POLL'
+                  ? '· poll, no correct option'
+                  : question.type === 'MULTI'
+                    ? '· mark two or more correct'
+                    : '· mark one correct'}
+              </span>
+            </span>
             {question.type !== 'TRUE_FALSE' && question.options.length < 4 && (
               <Button size="sm" variant="secondary" onClick={addOption}>
-                <Plus className="h-3.5 w-3.5" /> Add Option
+                <Plus className="h-3.5 w-3.5" strokeWidth={1.8} /> Add Option
               </Button>
             )}
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2">
             {question.options.map((opt, idx) => {
               const theme = getAnswerTheme(idx);
               return (
                 <div
                   key={opt.id}
-                  style={{ borderColor: opt.isCorrect ? '#34D399' : theme.border }}
-                  className="flex items-center gap-2 rounded-2xl border bg-[#0F0A2D]/90 p-2.5"
+                  className={`flex items-center gap-2 rounded-control border p-2 ${
+                    opt.isCorrect ? 'border-signal-green/50 bg-signal-green/5' : 'border-ink-line bg-cream'
+                  }`}
                 >
                   <span
                     style={{ backgroundColor: theme.color }}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-lg text-white"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-base text-white"
                   >
                     {theme.shape}
                   </span>
@@ -223,10 +225,11 @@ export default function QuestionEditor({ question, onChange, validationError }) 
                   <input
                     type="text"
                     maxLength={200}
+                    aria-label={`Option ${idx + 1}`}
                     placeholder={`Option ${idx + 1}`}
                     value={opt.text}
                     onChange={e => updateOption(idx, { text: e.target.value })}
-                    className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-white placeholder-slate-400 outline-none"
+                    className="min-w-0 flex-1 bg-transparent text-sm font-medium text-ink placeholder-ink-muted outline-none"
                   />
 
                   {question.type !== 'POLL' && (
@@ -238,13 +241,14 @@ export default function QuestionEditor({ question, onChange, validationError }) 
                           : setCorrectSingle(idx)
                       }
                       title="Toggle correct answer"
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition ${
+                      aria-pressed={opt.isCorrect}
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         opt.isCorrect
-                          ? 'border-emerald-400 bg-emerald-500 text-white'
-                          : 'border-white/20 bg-white/5 text-slate-400 hover:border-white/40'
+                          ? 'border-signal-green bg-signal-green text-cream'
+                          : 'border-ink-line text-ink-muted hover:border-ink-muted'
                       }`}
                     >
-                      <Check className="h-4 w-4 stroke-[3]" />
+                      <Check className="h-3.5 w-3.5" strokeWidth={2.4} />
                     </button>
                   )}
 
@@ -252,10 +256,10 @@ export default function QuestionEditor({ question, onChange, validationError }) 
                     <button
                       type="button"
                       onClick={() => removeOption(idx)}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300"
+                      className="rounded-control p-1 text-ink-muted transition-colors hover:bg-signal-red/10 hover:text-signal-red"
                       title="Remove option"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.6} />
                     </button>
                   )}
                 </div>

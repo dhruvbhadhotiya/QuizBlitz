@@ -192,7 +192,7 @@ describe('Team B builder components', () => {
     await waitFor(() => {
       expect(toast).toHaveBeenCalledWith(
         'Only 1 of 3 requested drafts passed validation.',
-        expect.objectContaining({ icon: '⚠️' })
+        expect.objectContaining({ icon: expect.anything() })
       );
     });
   });

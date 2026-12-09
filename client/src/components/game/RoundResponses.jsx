@@ -3,27 +3,32 @@ export default function RoundResponses({ round }) {
 
   const answered = round.players.filter(player => player.submitted).length;
   return (
-    <details className="arena-glass rounded-2xl">
-      <summary className="cursor-pointer rounded-2xl px-5 py-4 font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300">
-        Student answers · Question {round.questionIndex + 1} ({answered}/{round.players.length})
+    <details className="qb-stage-card">
+      <summary className="cursor-pointer list-none px-5 py-4 text-sm font-medium text-stage-text marker:content-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-cream">
+        <span className="flex items-center justify-between gap-3">
+          <span>Student answers</span>
+          <span className="qb-figure text-xs text-stage-muted">
+            Q{round.questionIndex + 1} · {answered}/{round.players.length}
+          </span>
+        </span>
       </summary>
-      <div className="max-h-80 overflow-auto px-5 pb-4">
-        <table className="w-full text-left text-sm text-slate-100">
-          <thead className="border-b border-white/20 text-violet-200">
-            <tr>
-              <th scope="col" className="py-2 pr-4">Student</th>
-              <th scope="col" className="py-2 pr-4">Answer</th>
-              <th scope="col" className="py-2">Result</th>
+      <div className="qb-scroll max-h-80 overflow-auto px-5 pb-4">
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-stage-line text-stage-muted">
+              <th scope="col" className="py-2 pr-4 font-medium">Student</th>
+              <th scope="col" className="py-2 pr-4 font-medium">Answer</th>
+              <th scope="col" className="py-2 font-medium">Result</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/10">
+          <tbody>
             {round.players.map(player => (
-              <tr key={player.playerId}>
-                <th scope="row" className="py-3 pr-4 font-semibold">{player.nickname}</th>
-                <td className="break-words py-3 pr-4">
+              <tr key={player.playerId} className="border-b border-stage-line/50 last:border-0">
+                <th scope="row" className="py-2.5 pr-4 font-medium text-stage-text">{player.nickname}</th>
+                <td className="break-words py-2.5 pr-4 text-stage-muted">
                   {player.submitted ? player.text ?? player.choices.join(', ') : 'No answer'}
                 </td>
-                <td className="py-3">
+                <td className="py-2.5 text-stage-muted">
                   {player.correct === true ? 'Correct' : player.correct === false ? 'Incorrect' :
                     player.submitted ? 'Recorded' : '—'}
                 </td>

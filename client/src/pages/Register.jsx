@@ -1,44 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  BarChart2,
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  Rocket,
-  Trophy,
-  User,
-  UserPlus,
-  Users
-} from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../hooks/useAuth.js';
-import {
-  AuthCardShell,
-  AuthPageShell,
-  AuthSocialSection,
-  HeroSpark
-} from '../components/auth/AuthChrome.jsx';
-import registerHeroImg from '../assets/auth-register-hero.png';
+import Button from '../components/common/Button.jsx';
+import Input from '../components/common/Input.jsx';
+import { AuthCardShell, AuthPageShell, AuthSocialSection } from '../components/auth/AuthChrome.jsx';
 
 const FEATURES = [
-  {
-    label: 'Host Live Quizzes',
-    icon: Rocket,
-    bg: 'from-[#8B5CF6] to-[#5B21B6]'
-  },
-  {
-    label: 'Track Progress',
-    icon: Trophy,
-    bg: 'from-[#FBBF24] to-[#D97706]'
-  },
-  {
-    label: 'Get Detailed Reports',
-    icon: BarChart2,
-    bg: 'from-[#6366F1] to-[#4F46E5]'
-  }
+  ['Build', 'Write five question types, or draft them from a topic or PDF'],
+  ['Host', 'Open a lobby, share a PIN, and pace the rounds from the projector'],
+  ['Review', 'See per-question accuracy and export the final table as CSV']
 ];
 
 export default function Register() {
@@ -93,14 +65,14 @@ export default function Register() {
         email: email.trim(),
         password
       });
-      toast.success(`Account created! Welcome, ${user.name}.`);
       navigate('/host/quizzes', { replace: true });
+      toast.success(`Account created for ${user.name}`);
     } catch (err) {
       const msg =
         err.code === 'EMAIL_TAKEN'
           ? 'An account with this email already exists.'
           : err.code === 'RATE_LIMITED'
-            ? 'Too many signup attempts. Please try again later (limit: 3 per hour).'
+            ? 'Too many signup attempts. Try again later.'
             : err.message;
       toast.error(msg);
       setErrors({ form: msg });
@@ -110,262 +82,176 @@ export default function Register() {
   };
 
   const handleOAuthInfo = provider => {
-    toast(
-      `${provider} OAuth is not enabled on this server — please register with your email & password.`
-    );
+    toast(`${provider} sign-up is not enabled on this server. Use your email and password.`);
   };
+
+  const passwordField = ({
+    id,
+    label,
+    value,
+    onChange,
+    show,
+    setShow,
+    error,
+    autoComplete
+  }) => (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="qb-label">
+        {label}
+      </label>
+      <div className="relative">
+        <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" strokeWidth={1.5} />
+        <input
+          id={id}
+          name={id}
+          type={show ? 'text' : 'password'}
+          autoComplete={autoComplete}
+          placeholder="At least 8 characters"
+          aria-invalid={error ? 'true' : undefined}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          className="qb-input pl-9 pr-10"
+        />
+        <button
+          type="button"
+          onClick={() => setShow(prev => !prev)}
+          className="absolute right-1 top-1/2 -translate-y-1/2 rounded-control p-2 text-ink-muted transition-colors hover:text-ink"
+          aria-label={show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+        >
+          {show ? <Eye className="h-4 w-4" strokeWidth={1.5} /> : <EyeOff className="h-4 w-4" strokeWidth={1.5} />}
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="text-xs font-medium text-signal-red">
+          {error}
+        </p>
+      )}
+    </div>
+  );
 
   return (
     <AuthPageShell
-      showDotMatrix
       showLoginHeaderButton
-      footerRightItem={
-        <span className="inline-flex items-center gap-2">
-          <Users className="h-4 w-4 text-violet-300" /> Join 300+ Players
-        </span>
-      }
+      footerRightItem={<span>Hosts sign in with email and password</span>}
     >
-      {/* Left Hero Column */}
-      <div className="flex flex-col items-center text-center lg:col-span-6 lg:items-start lg:text-left">
-        <div className="relative space-y-1 lg:-rotate-2 lg:origin-left">
-          <h1 className="font-display text-[2.6rem] font-extrabold italic leading-[0.98] tracking-tight text-white sm:text-[3.2rem] lg:text-[3.5rem]">
-            <span className="relative inline-block">
-              Create Your
-              <HeroSpark className="pointer-events-none absolute -right-10 -top-2 hidden h-8 w-9 sm:block" />
-            </span>
-            <span className="-mt-0.5 block pl-0 sm:pl-20 lg:pl-28">
-              <span className="inline-block pr-2.5 bg-gradient-to-r from-[#C084FC] via-[#A855F7] to-[#7C3AED] bg-clip-text text-transparent">
-                Account
-              </span>
-            </span>
-          </h1>
-          <p className="pl-0 pt-0.5 text-sm font-medium italic text-slate-100 sm:pl-12 sm:text-base lg:pl-16">
-            Join the Quiz Revolution!
-          </p>
-          <svg
-            viewBox="0 0 210 14"
-            className="mx-auto h-2.5 w-48 lg:mx-0 lg:ml-36 drop-shadow-[0_0_12px_rgba(168,85,247,0.85)]"
-            aria-hidden="true"
-          >
-            <path
-              d="M4 9 C64 3, 148 3, 204 8"
-              fill="none"
-              stroke="#9333EA"
-              strokeWidth="3.8"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
+      <div className="animate-rise">
+        <p className="font-mono text-[11px] text-ink-muted">Host account</p>
+        <h1 className="mt-3 max-w-md font-display text-4xl leading-[1.08] text-ink sm:text-5xl">
+          Your quiz night starts here
+        </h1>
+        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-soft">
+          One account covers the whole evening: write the questions, run the lobby, and keep the
+          results.
+        </p>
 
-        {/* 3 Feature Pills + Large Overlapping 3D Character */}
-        <div className="relative mt-2 flex w-full flex-col items-center sm:flex-row sm:items-start">
-          <div className="relative z-20 flex flex-col gap-3 shrink-0 pt-2">
-            {FEATURES.map(feat => {
-              const Icon = feat.icon;
-              return (
-                <div key={feat.label} className="flex items-center gap-3">
-                  <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${feat.bg} shadow-[0_0_18px_rgba(124,58,237,0.55)] ring-1 ring-white/20`}
-                  >
-                    <Icon className="h-4 w-4 text-white" />
-                  </span>
-                  <span className="text-sm font-semibold text-white whitespace-nowrap">
-                    {feat.label}
-                  </span>
+        <div className="mt-8 max-w-md rounded-panel border border-ink-line bg-cream p-5 sm:p-6">
+          <p className="font-mono text-[11px] text-ink-muted">Host pass</p>
+          <ul className="mt-3 divide-y divide-ink-line">
+            {FEATURES.map(([title, detail], index) => (
+              <li key={title} className="flex gap-4 py-3 first:pt-0 last:pb-0">
+                <span className="qb-figure mt-0.5 text-sm text-ink-muted">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <p className="text-sm font-medium text-ink">{title}</p>
+                  <p className="mt-0.5 text-[13px] leading-relaxed text-ink-soft">{detail}</p>
                 </div>
-              );
-            })}
-          </div>
-
-          <div className="relative z-10 w-full max-w-[465px] sm:-ml-10 sm:-mt-2">
-            <div className="pointer-events-none absolute inset-4 rounded-full bg-violet-600/30 blur-3xl" />
-            <img
-              src={registerHeroImg}
-              alt="QuizBlitz host giving thumbs up at laptop"
-              className="relative z-10 w-full h-auto select-none object-contain drop-shadow-[0_18px_36px_rgba(6,4,22,0.85)]"
-            />
-          </div>
+              </li>
+            ))}
+          </ul>
         </div>
+
+        <p className="mt-5 max-w-md text-[13px] text-ink-muted">
+          Players never need an account. They join from a phone with the six-digit PIN.
+        </p>
       </div>
 
-      {/* Right Column — Bright Cyan-Violet Neon Rim Register Card */}
       <AuthCardShell
-        maxWidthClass="max-w-[490px]"
-        paddingClass="p-5 sm:px-7 sm:py-5"
-        headerSpacingClass="mb-4 space-y-0.5"
-        title="Register Now"
-        subtitle="Start your learning journey today"
+        title="Create account"
+        subtitle="For hosts running quizzes on this server."
       >
-        <form onSubmit={handleSubmit} className="space-y-2.5" noValidate>
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {errors.form && (
-            <div className="rounded-xl border border-rose-500/45 bg-rose-500/15 px-3.5 py-2 text-xs font-semibold text-rose-200">
+            <div
+              role="alert"
+              className="rounded-control border border-signal-red/30 bg-signal-red/10 px-3 py-2 text-[13px] text-signal-red"
+            >
               {errors.form}
             </div>
           )}
 
-          {/* Full Name */}
-          <div className="space-y-1">
-            <div
-              className={`flex items-center gap-3 rounded-full border bg-[#0A0724]/90 px-3.5 py-2 transition focus-within:ring-2 ${
-                errors.name
-                  ? 'border-rose-500 focus-within:ring-rose-500/35'
-                  : 'border-indigo-400/35 focus-within:border-violet-400 focus-within:ring-violet-500/30'
-              }`}
-            >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-500/20 text-slate-200">
-                <User className="h-4 w-4" />
-              </span>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                aria-label="Full name"
-                placeholder="Full Name"
-                value={name}
-                onChange={e => setName(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-slate-400 outline-none"
-              />
-              <span className="hidden shrink-0 text-[11px] text-slate-400 sm:inline">
-                1–80 characters
-              </span>
-            </div>
-            {errors.name && <p className="px-3 text-xs text-rose-400">{errors.name}</p>}
-          </div>
+          <Input
+            label="Full name"
+            id="name"
+            name="name"
+            type="text"
+            autoComplete="name"
+            placeholder="Your name"
+            icon={User}
+            value={name}
+            onChange={e => {
+              setName(e.target.value);
+              if (errors.name) setErrors(prev => ({ ...prev, name: undefined }));
+            }}
+            error={errors.name}
+          />
 
-          {/* Email Address */}
-          <div className="space-y-1">
-            <div
-              className={`flex items-center gap-3 rounded-full border bg-[#0A0724]/90 px-3.5 py-2 transition focus-within:ring-2 ${
-                errors.email
-                  ? 'border-rose-500 focus-within:ring-rose-500/35'
-                  : 'border-indigo-400/35 focus-within:border-violet-400 focus-within:ring-violet-500/30'
-              }`}
-            >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-500/25 text-slate-100">
-                <Mail className="h-4 w-4" />
-              </span>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                aria-label="Email address"
-                placeholder="Email Address"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-slate-400 outline-none"
-              />
-              <span className="hidden shrink-0 text-[11px] text-slate-400 sm:inline">
-                We&apos;ll never share your email
-              </span>
-            </div>
-            {errors.email && <p className="px-3 text-xs text-rose-400">{errors.email}</p>}
-          </div>
+          <Input
+            label="Email address"
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@school.edu"
+            icon={Mail}
+            value={email}
+            onChange={e => {
+              setEmail(e.target.value);
+              if (errors.email) setErrors(prev => ({ ...prev, email: undefined }));
+            }}
+            error={errors.email}
+          />
 
-          {/* Password */}
-          <div className="space-y-0.5">
-            <div
-              className={`flex items-center gap-3 rounded-full border bg-[#0A0724]/90 px-3.5 py-2 transition focus-within:ring-2 ${
-                errors.password
-                  ? 'border-rose-500 focus-within:ring-rose-500/35'
-                  : 'border-indigo-400/35 focus-within:border-violet-400 focus-within:ring-violet-500/30'
-              }`}
-            >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-500/20 text-slate-200">
-                <Lock className="h-4 w-4" />
-              </span>
-              <input
-                id="password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                aria-label="Password"
-                placeholder="Password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-slate-400 outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(prev => !prev)}
-                className="pr-1 text-slate-400 transition hover:text-white"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-              </button>
-            </div>
-            <div className="flex items-center justify-between gap-2 px-3">
-              {errors.password ? (
-                <p className="text-xs text-rose-400">{errors.password}</p>
-              ) : (
-                <span />
-              )}
-              <span className="shrink-0 text-[11px] text-slate-400">
-                8+ chars, A-z, 0-9 &amp; symbol
-              </span>
-            </div>
-          </div>
+          {passwordField({
+            id: 'password',
+            label: 'Password',
+            value: password,
+            onChange: value => {
+              setPassword(value);
+              if (errors.password) setErrors(prev => ({ ...prev, password: undefined }));
+            },
+            show: showPassword,
+            setShow: setShowPassword,
+            error: errors.password,
+            autoComplete: 'new-password'
+          })}
 
-          {/* Confirm Password */}
-          <div className="space-y-1">
-            <div
-              className={`flex items-center gap-3 rounded-full border bg-[#0A0724]/90 px-3.5 py-2 transition focus-within:ring-2 ${
-                errors.confirmPassword
-                  ? 'border-rose-500 focus-within:ring-rose-500/35'
-                  : 'border-indigo-400/35 focus-within:border-violet-400 focus-within:ring-violet-500/30'
-              }`}
-            >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-500/20 text-slate-200">
-                <Lock className="h-4 w-4" />
-              </span>
-              <input
-                id="confirmPassword"
-                name="confirmPassword"
-                type={showConfirm ? 'text' : 'password'}
-                autoComplete="new-password"
-                aria-label="Confirm password"
-                placeholder="Confirm Password"
-                value={confirmPassword}
-                onChange={e => setConfirmPassword(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-slate-400 outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirm(prev => !prev)}
-                className="pr-1 text-slate-400 transition hover:text-white"
-                aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
-              >
-                {showConfirm ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-              </button>
-            </div>
-            {errors.confirmPassword && (
-              <p className="px-3 text-xs text-rose-400">{errors.confirmPassword}</p>
-            )}
-          </div>
+          {passwordField({
+            id: 'confirmPassword',
+            label: 'Confirm password',
+            value: confirmPassword,
+            onChange: value => {
+              setConfirmPassword(value);
+              if (errors.confirmPassword) setErrors(prev => ({ ...prev, confirmPassword: undefined }));
+            },
+            show: showConfirm,
+            setShow: setShowConfirm,
+            error: errors.confirmPassword,
+            autoComplete: 'new-password'
+          })}
 
-          {/* Create Account Pill CTA */}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#A855F7] via-[#7C3AED] to-[#6366F1] py-3 text-base font-bold text-white shadow-[0_8px_28px_rgba(124,58,237,0.6)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
-          >
-            {submitting ? (
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-            ) : (
-              <UserPlus className="h-4 w-4" />
-            )}
-            Create Account <ArrowRight className="h-4 w-4" />
-          </button>
+          <p className="text-xs leading-relaxed text-ink-muted">
+            Use 8 or more characters with uppercase, lowercase, a number and a symbol.
+          </p>
+
+          <Button type="submit" size="lg" loading={submitting} className="w-full">
+            Create account <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
+          </Button>
         </form>
 
         <AuthSocialSection
           onOAuthInfo={handleOAuthInfo}
-          dividerSpacingClass="my-3.5"
-          footerSpacingClass="mt-3.5"
           promptText="Already have an account?"
           linkTo="/login"
-          linkLabel="Login"
+          linkLabel="Log in"
         />
       </AuthCardShell>
     </AuthPageShell>

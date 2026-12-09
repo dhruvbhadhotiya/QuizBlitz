@@ -23,7 +23,6 @@ import { getAnswerTheme } from '../../utils/colors.js';
 import { soundEffects } from '../../utils/soundEffects.js';
 import Logo from '../../components/common/Logo.jsx';
 import Button from '../../components/common/Button.jsx';
-import Card from '../../components/common/Card.jsx';
 import Modal from '../../components/common/Modal.jsx';
 import Spinner from '../../components/common/Spinner.jsx';
 import GameQRCode from '../../components/game/GameQRCode.jsx';
@@ -107,13 +106,13 @@ export default function HostGame() {
               // Fall through to error message.
             }
           }
-          setAuthError(`Could not attach to live game (${code}).`);
+          setAuthError(`Could not attach to the live game (${code}).`);
           return;
         }
         setAuthError('');
         applySnapshot(res.data);
       } catch {
-        setAuthError('Timed out connecting to game server.');
+        setAuthError('Timed out connecting to the game server.');
       }
     },
     [gameId, token, applySnapshot, navigate]
@@ -292,23 +291,21 @@ export default function HostGame() {
   };
 
   return (
-    <div className="arena-stage min-h-screen flex flex-col">
-      {/* Projector Top Control Bar */}
-      <header className="border-b border-white/10 bg-[#09061E]/90 px-4 py-3 backdrop-blur-xl sm:px-6">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+    <div className="qb-stage flex min-h-screen flex-col">
+      <header className="border-b border-stage-line bg-stage/90 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
-            <Logo to="/host/quizzes" size="sm" />
+            <Logo to="/host/quizzes" size="sm" tone="inverse" />
             {state.pin && (
-              <span className="rounded-full border border-violet-400/35 bg-violet-500/20 px-3.5 py-1 font-display text-sm font-extrabold tracking-widest text-white">
-                PIN: {state.pin.slice(0, 3)} {state.pin.slice(3)}
+              <span className="rounded-control border border-stage-line px-3 py-1 font-mono text-sm tracking-[0.16em] text-stage-text">
+                PIN {state.pin.slice(0, 3)} {state.pin.slice(3)}
               </span>
             )}
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                connected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'
-              }`}
-            >
-              {connected ? 'Live' : 'Reconnecting...'}
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-stage-muted">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${connected ? 'bg-signal-green' : 'bg-signal-red'}`}
+              />
+              {connected ? 'Live' : 'Reconnecting'}
             </span>
           </div>
 
@@ -316,10 +313,10 @@ export default function HostGame() {
             <button
               type="button"
               onClick={() => setMuted(soundEffects.setMuted(!muted))}
-              className="rounded-xl border border-white/15 bg-white/10 p-2 text-slate-200 hover:bg-white/15"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-stage-line text-stage-muted transition-colors hover:text-stage-text"
               title={muted ? 'Unmute audio cues' : 'Mute audio cues'}
             >
-              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              {muted ? <VolumeX className="h-4 w-4" strokeWidth={1.6} /> : <Volume2 className="h-4 w-4" strokeWidth={1.6} />}
             </button>
 
             {state.phase === 'LOBBY' && (
@@ -329,15 +326,15 @@ export default function HostGame() {
                   variant="secondary"
                   onClick={() => runCommand('host:lock-lobby', { locked: !state.locked })}
                 >
-                  {state.locked ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-                  {state.locked ? 'Unlock Lobby' : 'Lock Lobby'}
+                  {state.locked ? <Unlock className="h-4 w-4" strokeWidth={1.6} /> : <Lock className="h-4 w-4" strokeWidth={1.6} />}
+                  {state.locked ? 'Unlock lobby' : 'Lock lobby'}
                 </Button>
                 <Button
                   size="sm"
                   disabled={!state.players.some(p => p.connected)}
                   onClick={() => runCommand('host:start')}
                 >
-                  <Play className="h-4 w-4" /> Start Game
+                  <Play className="h-4 w-4" strokeWidth={1.6} /> Start game
                 </Button>
               </>
             )}
@@ -349,7 +346,7 @@ export default function HostGame() {
                   variant="secondary"
                   onClick={() => runCommand(state.paused ? 'host:resume' : 'host:pause')}
                 >
-                  {state.paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                  {state.paused ? <Play className="h-4 w-4" strokeWidth={1.6} /> : <Pause className="h-4 w-4" strokeWidth={1.6} />}
                   {state.paused ? 'Resume' : 'Pause'}
                 </Button>
                 <Button
@@ -357,251 +354,247 @@ export default function HostGame() {
                   disabled={state.paused}
                   onClick={() => runCommand('host:skip')}
                 >
-                  <SkipForward className="h-4 w-4" /> Reveal Early
+                  <SkipForward className="h-4 w-4" strokeWidth={1.6} /> Reveal early
                 </Button>
               </>
             )}
 
             {['REVEAL', 'LEADERBOARD', 'PODIUM'].includes(state.phase) && (
               <Button size="sm" onClick={() => runCommand('host:next')}>
-                <SkipForward className="h-4 w-4" />{' '}
-                {state.phase === 'PODIUM' ? 'Finish & Save Report' : 'Next'}
+                <SkipForward className="h-4 w-4" strokeWidth={1.6} />{' '}
+                {state.phase === 'PODIUM' ? 'Finish and save report' : 'Next'}
               </Button>
             )}
 
             {!['CONNECTING', 'ENDED'].includes(state.phase) && (
               <Button size="sm" variant="danger" onClick={() => setConfirmEnd(true)}>
-                <Square className="h-3.5 w-3.5" /> End
+                <Square className="h-3.5 w-3.5" strokeWidth={1.8} /> End
               </Button>
             )}
           </div>
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-8 sm:px-6">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-8 sm:px-6">
         <ArenaScene phase={state.phase} round={state.currentIndex}>
-        {authError ? (
-          <Card className="mx-auto max-w-md space-y-4 p-7 text-center">
-            <p className="text-base font-semibold text-rose-300">{authError}</p>
-            <Link to="/host/quizzes">
-              <Button className="w-full">Back to My Quizzes</Button>
-            </Link>
-          </Card>
-        ) : state.phase === 'CONNECTING' ? (
-          <Spinner label="Authenticating host projector..." size="lg" />
-        ) : state.phase === 'LOBBY' ? (
-          <div className="grid gap-6 lg:grid-cols-12 items-start">
-            <Card className="lg:col-span-5 flex flex-col items-center justify-center gap-5 p-7 text-center">
-              <div className="space-y-1">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-300">
-                  Join at {window.location.host}
-                </p>
-                <p className="arena-pin font-display text-5xl font-extrabold tracking-wider text-white sm:text-7xl lg:text-[100px]">
-                  {state.pin ? `${state.pin.slice(0, 3)} ${state.pin.slice(3)}` : '------'}
-                </p>
-              </div>
-              {state.pin && <GameQRCode pin={state.pin} size={180} />}
-              {state.locked && (
-                <p className="rounded-full bg-amber-500/20 border border-amber-400/30 px-4 py-1 text-xs font-bold text-amber-200">
-                  Lobby Locked — Reconnects Only
-                </p>
-              )}
-            </Card>
-
-            <Card className="lg:col-span-7 space-y-4 p-6">
-              <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-white">
-                  <Users className="h-6 w-6 text-violet-300" /> Players ({state.players.length})
-                </h2>
-                <span className="text-xs text-slate-300">Click rename or kick if needed</span>
-              </div>
-
-              {state.players.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-white/15 py-14 text-center text-sm text-slate-300">
-                  Waiting for players to scan the QR code or enter the PIN...
-                </div>
-              ) : (
-                <div className="grid max-h-[55vh] grid-cols-1 gap-2.5 overflow-y-auto sm:grid-cols-2">
-                  {state.players.map(p => (
-                    <div
-                      key={p.playerId}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/10 px-3.5 py-2.5"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                            p.connected ? 'bg-emerald-400' : 'bg-slate-500'
-                          }`}
-                        />
-                        <span className="truncate font-semibold text-white">{p.nickname}</span>
-                      </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setRenameTarget(p);
-                            setRenameValue(p.nickname);
-                          }}
-                          className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
-                          title="Rename player"
-                        >
-                          <Edit2 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => runCommand('host:kick', { playerId: p.playerId }, false)}
-                          className="rounded-lg p-1.5 text-rose-300 hover:bg-rose-500/20"
-                          title="Kick player"
-                        >
-                          <UserX className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </Card>
-          </div>
-        ) : state.phase === 'QUESTION' && state.question ? (
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <span className="rounded-full bg-white/10 px-4 py-1.5 font-display text-sm font-bold text-violet-200">
-                Question {state.question.index + 1} / {state.question.total} ·{' '}
-                {state.question.type}
-              </span>
-
-              <div className="flex items-center gap-5">
-                <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-2.5 text-center">
-                  <p className="text-[11px] uppercase tracking-wider text-slate-300">Answered</p>
-                  <p className="font-display text-2xl font-extrabold text-white">
-                    {state.answerCount.answered} / {state.answerCount.total}
-                  </p>
-                </div>
-                <TimerRing
-                  timeLimitSec={state.question.timeLimitSec}
-                  remainingMs={remainingMs}
-                  size={104}
-                />
-              </div>
-            </div>
-
-            {state.paused && (
-              <div className="rounded-2xl border border-amber-400/40 bg-amber-500/20 px-4 py-3 text-center text-sm font-bold text-amber-200">
-                Game Paused — Timer Frozen
-              </div>
-            )}
-
-            <Card className="arena-question-card p-8 text-center space-y-5">
-              <h1 className="font-display text-3xl font-bold leading-tight text-white sm:text-5xl">
-                {state.question.text}
-              </h1>
-              {state.question.imageUrl && (
-                <img
-                  src={state.question.imageUrl}
-                  alt="Question media"
-                  className="mx-auto max-h-72 rounded-2xl object-contain bg-black/30"
-                />
-              )}
-            </Card>
-
-            {state.question.type === 'TYPE_ANSWER' ? (
-              <div className="arena-glass rounded-2xl p-6 text-center text-lg font-semibold text-violet-200">
-                Players are typing their short answers on their phones...
-              </div>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {(state.question.options || []).map((opt, idx) => {
-                  const theme = getAnswerTheme(idx);
-                  return (
-                    <div
-                      key={opt.id}
-                      style={{ backgroundColor: theme.color }}
-                      className="flex items-center gap-4 rounded-2xl px-6 py-5 text-white shadow-xl"
-                    >
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-black/20 text-3xl">
-                        {theme.shape}
-                      </span>
-                      <span className="font-display text-2xl font-bold">{opt.text}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        ) : state.phase === 'REVEAL' ? (
-          <div className="space-y-6">
-            <Card className="p-6 text-center">
-              <p className="text-xs font-bold uppercase tracking-widest text-violet-300">
-                Round Reveal
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
-                {state.question?.text}
-              </h2>
-            </Card>
-            <RevealChart question={state.question} reveal={state.reveal} />
-            <RoundResponses round={state.roundResponses} />
-          </div>
-        ) : state.phase === 'LEADERBOARD' ? (
-          <div className="mx-auto w-full max-w-3xl space-y-6">
-            <Leaderboard players={state.top} />
-            <RoundResponses round={state.roundResponses} />
-          </div>
-        ) : (
-          <div className="mx-auto w-full max-w-3xl space-y-6">
-            <Podium topPlayers={state.top} />
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              {state.phase === 'ENDED' ? (
-                <Link to={`/host/reports/${gameId}`}>
-                  <Button size="lg">
-                    <BarChart3 className="h-5 w-5" /> View Full Report & Export CSV
-                  </Button>
-                </Link>
-              ) : (
-                <Button size="lg" onClick={() => runCommand('host:next')}>
-                  Save Results & Open Report
-                </Button>
-              )}
+          {authError ? (
+            <div className="qb-stage-card mx-auto max-w-md space-y-4 p-7 text-center">
+              <p className="text-base font-medium text-[#d99a8c]">{authError}</p>
               <Link to="/host/quizzes">
-                <Button size="lg" variant="secondary">
-                  Back to My Quizzes
-                </Button>
+                <Button className="w-full">Back to my quizzes</Button>
               </Link>
             </div>
-          </div>
-        )}
+          ) : state.phase === 'CONNECTING' ? (
+            <Spinner label="Authenticating host projector" size="lg" tone="inverse" />
+          ) : state.phase === 'LOBBY' ? (
+            <div className="grid items-start gap-6 lg:grid-cols-12">
+              <div className="qb-stage-card p-6 text-center lg:col-span-5 lg:p-8">
+                <p className="font-mono text-[11px] text-stage-muted">Join at {window.location.host}</p>
+                <p className="qb-figure mt-3 text-5xl tracking-[0.12em] text-stage-text sm:text-6xl lg:text-7xl">
+                  {state.pin ? `${state.pin.slice(0, 3)} ${state.pin.slice(3)}` : '------'}
+                </p>
+                <div className="qb-perforation mt-5 border-stage-line pt-5">
+                  {state.pin && <GameQRCode pin={state.pin} size={180} />}
+                </div>
+                {state.locked && (
+                  <p className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] text-signal-gold">
+                    <Lock className="h-3 w-3" strokeWidth={1.6} /> Lobby locked, reconnects only
+                  </p>
+                )}
+              </div>
+
+              <div className="qb-stage-card p-6 lg:col-span-7">
+                <div className="flex items-baseline justify-between gap-3 border-b border-stage-line pb-4">
+                  <h2 className="font-display text-2xl text-stage-text">
+                    Players <span className="qb-figure text-stage-muted">{state.players.length}</span>
+                  </h2>
+                  <span className="text-xs text-stage-muted">Rename or remove a player</span>
+                </div>
+
+                {state.players.length === 0 ? (
+                  <div className="mt-4 rounded-card border border-dashed border-stage-line py-14 text-center text-sm text-stage-muted">
+                    Waiting for players to scan the QR code or enter the PIN.
+                  </div>
+                ) : (
+                  <div className="qb-scroll mt-4 grid max-h-[55vh] grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
+                    {state.players.map(p => (
+                      <div
+                        key={p.playerId}
+                        className="flex items-center justify-between gap-2 rounded-control border border-stage-line bg-stage/50 px-3 py-2.5"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                              p.connected ? 'bg-signal-green' : 'bg-stage-muted'
+                            }`}
+                          />
+                          <span className="truncate text-sm text-stage-text">{p.nickname}</span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRenameTarget(p);
+                              setRenameValue(p.nickname);
+                            }}
+                            className="rounded-control p-1.5 text-stage-muted transition-colors hover:bg-stage-line/40 hover:text-stage-text"
+                            title="Rename player"
+                          >
+                            <Edit2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => runCommand('host:kick', { playerId: p.playerId }, false)}
+                            className="rounded-control p-1.5 text-[#d99a8c] transition-colors hover:bg-signal-red/15"
+                            title="Kick player"
+                          >
+                            <UserX className="h-3.5 w-3.5" strokeWidth={1.6} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : state.phase === 'QUESTION' && state.question ? (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <span className="font-mono text-xs text-stage-muted">
+                  Question {state.question.index + 1} of {state.question.total} · {state.question.type}
+                </span>
+
+                <div className="flex items-center gap-5">
+                  <div className="text-right">
+                    <p className="font-mono text-[11px] text-stage-muted">Answered</p>
+                    <p className="qb-figure text-xl text-stage-text">
+                      {state.answerCount.answered} / {state.answerCount.total}
+                    </p>
+                  </div>
+                  <TimerRing
+                    timeLimitSec={state.question.timeLimitSec}
+                    remainingMs={remainingMs}
+                    size={96}
+                  />
+                </div>
+              </div>
+
+              {state.paused && (
+                <div className="rounded-control border border-signal-gold/40 bg-signal-gold/10 px-4 py-3 text-center font-mono text-sm text-signal-gold">
+                  Game paused, timer frozen
+                </div>
+              )}
+
+              <div className="qb-stage-card p-8 text-center">
+                <h1 className="mx-auto max-w-3xl font-display text-3xl leading-tight text-stage-text sm:text-5xl">
+                  {state.question.text}
+                </h1>
+                {state.question.imageUrl && (
+                  <img
+                    src={state.question.imageUrl}
+                    alt="Question media"
+                    className="mx-auto mt-5 max-h-72 rounded-card object-contain bg-stage/60"
+                  />
+                )}
+              </div>
+
+              {state.question.type === 'TYPE_ANSWER' ? (
+                <div className="qb-stage-card p-6 text-center text-sm text-stage-muted">
+                  Players are typing short answers on their phones.
+                </div>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {(state.question.options || []).map((opt, idx) => {
+                    const theme = getAnswerTheme(idx);
+                    return (
+                      <div
+                        key={opt.id}
+                        style={{ backgroundColor: theme.color }}
+                        className="qb-answer flex min-h-[84px] items-center gap-4 rounded-control px-5 py-4 text-white"
+                      >
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-black/20 text-2xl">
+                          {theme.shape}
+                        </span>
+                        <span className="font-display text-xl leading-snug sm:text-2xl">{opt.text}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ) : state.phase === 'REVEAL' ? (
+            <div className="space-y-5">
+              <div className="qb-stage-card p-6 text-center">
+                <p className="font-mono text-[11px] text-stage-muted">Round reveal</p>
+                <h2 className="mt-1 font-display text-2xl text-stage-text sm:text-3xl">
+                  {state.question?.text}
+                </h2>
+              </div>
+              <RevealChart question={state.question} reveal={state.reveal} />
+              <RoundResponses round={state.roundResponses} />
+            </div>
+          ) : state.phase === 'LEADERBOARD' ? (
+            <div className="mx-auto w-full max-w-3xl space-y-5">
+              <Leaderboard players={state.top} />
+              <RoundResponses round={state.roundResponses} />
+            </div>
+          ) : (
+            <div className="mx-auto w-full max-w-3xl space-y-6">
+              <Podium topPlayers={state.top} />
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {state.phase === 'ENDED' ? (
+                  <Link to={`/host/reports/${gameId}`}>
+                    <Button size="lg">
+                      <BarChart3 className="h-4 w-4" strokeWidth={1.6} /> View report and export CSV
+                    </Button>
+                  </Link>
+                ) : (
+                  <Button size="lg" onClick={() => runCommand('host:next')}>
+                    Save results and open report
+                  </Button>
+                )}
+                <Link to="/host/quizzes">
+                  <Button size="lg" variant="secondary">
+                    Back to my quizzes
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          )}
         </ArenaScene>
       </main>
 
       <Modal
         open={Boolean(renameTarget)}
         onClose={() => setRenameTarget(null)}
-        title="Rename Player"
+        title="Rename player"
       >
         <form onSubmit={handleRenameSubmit} className="space-y-4">
           <input
             type="text"
             maxLength={15}
             autoFocus
+            aria-label="Player nickname"
             value={renameValue}
             onChange={e => setRenameValue(e.target.value)}
-            className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D] px-4 py-2.5 text-sm text-white outline-none focus:border-violet-400"
+            className="qb-input"
           />
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setRenameTarget(null)}>
               Cancel
             </Button>
-            <Button type="submit">Save Nickname</Button>
+            <Button type="submit">Save nickname</Button>
           </div>
         </form>
       </Modal>
 
-      <Modal open={confirmEnd} onClose={() => setConfirmEnd(false)} title="End Live Game?">
+      <Modal open={confirmEnd} onClose={() => setConfirmEnd(false)} title="End live game">
         <div className="space-y-4">
-          <p className="text-sm text-slate-300">
-            Ending now will finalize player rankings, persist completed rounds, and close the PIN
-            for everyone.
+          <p className="text-sm leading-relaxed text-ink-soft">
+            Ending now will finalize player rankings, persist completed rounds, and close the PIN for
+            everyone.
           </p>
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setConfirmEnd(false)}>
               Cancel
             </Button>
@@ -612,7 +605,7 @@ export default function HostGame() {
                 await runCommand('host:end');
               }}
             >
-              End Game
+              End game
             </Button>
           </div>
         </div>

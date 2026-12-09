@@ -15,22 +15,26 @@ export default function Modal({ open, onClose, title, children, maxWidth = 'max-
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4"
       onClick={onClose}
+      role="presentation"
     >
       <div
-        className={`arena-glass w-full ${maxWidth} rounded-2xl p-6 text-white shadow-2xl`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className={`w-full ${maxWidth} rounded-panel border border-ink-line bg-cream p-6 text-ink shadow-sheet`}
         onClick={e => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h3 className="font-display text-lg font-bold text-white">{title}</h3>
+        <div className="mb-4 flex items-start justify-between gap-4">
+          <h3 className="font-display text-xl text-ink">{title}</h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
-            aria-label="Close modal"
+            className="rounded-control p-1.5 text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink"
+            aria-label="Close dialog"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" strokeWidth={1.5} />
           </button>
         </div>
         {children}

@@ -1,16 +1,20 @@
-export default function Badge({ children, tone = 'violet', className = '' }) {
+export default function Badge({ children, tone = 'accent', className = '' }) {
   const tones = {
-    violet: 'bg-violet-500/20 text-violet-200 border-violet-400/30',
-    emerald: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30',
-    amber: 'bg-amber-500/20 text-amber-200 border-amber-400/30',
-    rose: 'bg-rose-500/20 text-rose-200 border-rose-400/30',
-    sky: 'bg-sky-500/20 text-sky-200 border-sky-400/30',
-    slate: 'bg-white/10 text-slate-200 border-white/15'
+    accent: 'bg-accent-soft text-accent-dark border-accent/25',
+    emerald: 'bg-signal-green/10 text-signal-green border-signal-green/25',
+    green: 'bg-signal-green/10 text-signal-green border-signal-green/25',
+    amber: 'bg-signal-gold/10 text-[#7f5a0e] border-signal-gold/25',
+    gold: 'bg-signal-gold/10 text-[#7f5a0e] border-signal-gold/25',
+    rose: 'bg-signal-red/10 text-signal-red border-signal-red/25',
+    red: 'bg-signal-red/10 text-signal-red border-signal-red/25',
+    sky: 'bg-signal-blue/10 text-signal-blue border-signal-blue/25',
+    blue: 'bg-signal-blue/10 text-signal-blue border-signal-blue/25',
+    slate: 'bg-ink/5 text-ink-soft border-ink-line'
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${tones[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-control border px-2 py-0.5 text-xs font-medium ${tones[tone] || tones.slate} ${className}`}
     >
       {children}
     </span>

@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  AlertTriangle,
-  ArrowLeft,
-  ArrowUpDown,
-  Download,
-  RefreshCw,
-  Trophy,
-  Users
-} from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowUpDown, Download, RefreshCw } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -100,47 +92,48 @@ export default function Report() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col bg-paper">
       <Navbar />
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/host/games"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-soft transition-colors hover:text-ink"
           >
-            <ArrowLeft className="h-4 w-4" /> Game History
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.6} /> Game history
           </Link>
           {report && (
             <Button onClick={handleCsv} loading={downloading}>
-              <Download className="h-4 w-4" /> Export CSV
+              <Download className="h-4 w-4" strokeWidth={1.6} /> Export CSV
             </Button>
           )}
         </div>
 
         {loading ? (
-          <Spinner label="Generating game analytics..." size="lg" />
+          <Spinner label="Building the report" size="lg" />
         ) : notReady ? (
-          <Card className="mx-auto max-w-md space-y-4 p-8 text-center">
-            <AlertTriangle className="mx-auto h-12 w-12 text-amber-300" />
-            <h1 className="font-display text-2xl font-bold text-white">Report Not Ready Yet</h1>
-            <p className="text-sm text-slate-300">
-              Finish the live game in the projector screen so final scores and round batches are
-              persisted.
+          <Card className="mx-auto mt-8 max-w-md px-6 py-10 text-center">
+            <AlertTriangle className="mx-auto h-9 w-9 text-signal-gold" strokeWidth={1.5} />
+            <h1 className="mt-3 font-display text-2xl text-ink">Report not ready yet</h1>
+            <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+              Finish the live game on the projector screen so final scores and round batches are
+              saved.
             </p>
-            <div className="flex justify-center gap-3">
+            <div className="mt-5 flex justify-center gap-2">
               <Button onClick={() => loadReport()} variant="secondary">
-                <RefreshCw className="h-4 w-4" /> Retry
+                <RefreshCw className="h-4 w-4" strokeWidth={1.6} /> Retry
               </Button>
               <Link to={`/host/game/${gameId}`}>
-                <Button>Open Projector</Button>
+                <Button>Open projector</Button>
               </Link>
             </div>
           </Card>
         ) : report ? (
           <>
-            <div>
-              <h1 className="font-display text-3xl font-bold text-white">{report.title}</h1>
-              <p className="text-sm text-slate-300">
+            <div className="mt-5">
+              <p className="font-mono text-[11px] text-ink-muted">Session report</p>
+              <h1 className="mt-1 font-display text-3xl text-ink">{report.title}</h1>
+              <p className="mt-1 text-sm text-ink-soft">
                 {[
                   report.hostName && `Hosted by ${report.hostName}`,
                   report.endedAt && `Completed ${new Date(report.endedAt).toLocaleString()}`,
@@ -149,167 +142,148 @@ export default function Report() {
               </p>
             </div>
 
-            {/* Summary KPIs */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Total Players
-                </p>
-                <p className="flex items-center gap-2 font-display text-3xl font-extrabold text-white">
-                  <Users className="h-6 w-6 text-violet-300" /> {summary.playerCount}
-                </p>
-              </Card>
-              <Card className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Questions Played
-                </p>
-                <p className="font-display text-3xl font-extrabold text-white">
-                  {summary.questionCount}
-                </p>
-              </Card>
-              <Card className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Average Score
-                </p>
-                <p className="font-display text-3xl font-extrabold text-amber-300">
-                  {summary.avgScore.toLocaleString()}
-                </p>
-              </Card>
-              <Card className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Avg Accuracy
-                </p>
-                <p className="font-display text-3xl font-extrabold text-emerald-300">
-                  {summary.avgAccuracy}%
-                </p>
-              </Card>
+            <div className="mt-6 grid grid-cols-2 divide-ink-line rounded-card border border-ink-line bg-cream sm:grid-cols-4 sm:divide-x">
+              {[
+                ['Players', summary.playerCount, ''],
+                ['Questions', summary.questionCount, ''],
+                ['Average score', summary.avgScore.toLocaleString(), ''],
+                ['Average accuracy', `${summary.avgAccuracy}%`, '']
+              ].map(([label, value]) => (
+                <div key={label} className="px-5 py-4">
+                  <p className="text-xs text-ink-muted">{label}</p>
+                  <p className="qb-figure mt-1 text-2xl text-ink">{value}</p>
+                </div>
+              ))}
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-12">
-              {/* Per-question Accuracy Chart */}
-              <Card className="lg:col-span-7 space-y-4">
-                <h2 className="font-display text-lg font-bold text-white">
-                  Accuracy per Question (%)
-                </h2>
-                <div className="h-72 w-full">
+            <div className="mt-6 grid gap-5 lg:grid-cols-12">
+              <Card className="lg:col-span-7">
+                <div className="flex items-baseline justify-between gap-3 border-b border-ink-line px-5 py-4">
+                  <h2 className="font-display text-lg text-ink">Accuracy per question</h2>
+                  <span className="font-mono text-[11px] text-ink-muted">percent</span>
+                </div>
+                <div className="h-72 w-full px-3 py-4">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                      <XAxis dataKey="name" stroke="#CBD5E1" fontSize={12} />
-                      <YAxis domain={[0, 100]} stroke="#CBD5E1" fontSize={12} />
+                    <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
+                      <CartesianGrid stroke="#e6dcc9" vertical={false} />
+                      <XAxis
+                        dataKey="name"
+                        stroke="#756b5e"
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={{ stroke: '#d9cfbe' }}
+                      />
+                      <YAxis
+                        domain={[0, 100]}
+                        stroke="#756b5e"
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={false}
+                      />
                       <Tooltip
+                        cursor={{ fill: 'rgba(28, 25, 21, 0.04)' }}
                         contentStyle={{
-                          backgroundColor: '#120B36',
-                          borderColor: '#7C3AED',
-                          borderRadius: '12px',
-                          color: '#fff'
+                          backgroundColor: '#fbf7ee',
+                          borderColor: '#d9cfbe',
+                          borderRadius: '9px',
+                          fontSize: '12px',
+                          color: '#1c1915'
                         }}
                       />
-                      <Bar dataKey="accuracy" fill="#8B5CF6" radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="accuracy" fill="#b93a22" radius={[3, 3, 0, 0]} maxBarSize={44} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               </Card>
 
-              {/* Hardest 3 Questions */}
-              <Card className="lg:col-span-5 space-y-4">
-                <h2 className="flex items-center gap-2 font-display text-lg font-bold text-white">
-                  <AlertTriangle className="h-5 w-5 text-amber-300" /> Hardest Questions
-                </h2>
-                {report.hardest?.length === 0 ? (
-                  <p className="text-sm text-slate-300">No graded questions in this session.</p>
-                ) : (
-                  <div className="space-y-3">
-                    {report.hardest.map(q => (
-                      <div
-                        key={q.index}
-                        className="rounded-2xl border border-white/10 bg-white/5 p-3.5 space-y-1.5"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <Badge tone="amber">Q{q.index + 1}</Badge>
-                          <span className="text-xs font-bold text-rose-300">
-                            {Math.round((q.accuracy ?? 0) * 100)}% accuracy
-                          </span>
+              <Card className="lg:col-span-5">
+                <div className="flex items-baseline justify-between gap-3 border-b border-ink-line px-5 py-4">
+                  <h2 className="font-display text-lg text-ink">Hardest questions</h2>
+                  <AlertTriangle className="h-4 w-4 text-signal-gold" strokeWidth={1.6} />
+                </div>
+                <div className="p-5">
+                  {report.hardest?.length === 0 ? (
+                    <p className="text-sm text-ink-soft">No graded questions in this session.</p>
+                  ) : (
+                    <div className="divide-y divide-ink-line">
+                      {report.hardest.map(q => (
+                        <div key={q.index} className="py-3 first:pt-0 last:pb-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[11px] text-ink-muted">Q{q.index + 1}</span>
+                            <span className="font-mono text-xs text-signal-red">
+                              {Math.round((q.accuracy ?? 0) * 100)}%
+                            </span>
+                          </div>
+                          <p className="mt-1 text-sm font-medium leading-snug text-ink">{q.text}</p>
+                          <p className="mt-0.5 font-mono text-[11px] text-ink-muted">
+                            {q.answered} responses
+                          </p>
                         </div>
-                        <p className="text-sm font-semibold text-white">{q.text}</p>
-                        <p className="text-xs text-slate-400">{q.answered} responses recorded</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                      ))}
+                    </div>
+                  )}
+                </div>
               </Card>
             </div>
 
-            {/* Player Results Table */}
-            <Card className="overflow-x-auto p-0">
-              <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-                <h2 className="flex items-center gap-2 font-display text-lg font-bold text-white">
-                  <Trophy className="h-5 w-5 text-amber-300" /> Player Results
-                </h2>
+            <Card className="mt-5 overflow-x-auto">
+              <div className="flex items-baseline justify-between gap-3 border-b border-ink-line px-5 py-4">
+                <h2 className="font-display text-lg text-ink">Player results</h2>
+                <span className="font-mono text-[11px] text-ink-muted">
+                  {report.playerPagination?.total ?? report.players.length} total
+                </span>
               </div>
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-slate-400">
+              <table className="qb-table">
+                <thead>
                   <tr>
-                    <th className="px-5 py-3">
-                      <button
-                        type="button"
-                        onClick={() => toggleSort('rank')}
-                        className="inline-flex items-center gap-1 hover:text-white"
-                      >
-                        Rank <ArrowUpDown className="h-3.5 w-3.5" />
-                      </button>
-                    </th>
-                    <th className="px-5 py-3">
-                      <button
-                        type="button"
-                        onClick={() => toggleSort('nickname')}
-                        className="inline-flex items-center gap-1 hover:text-white"
-                      >
-                        Nickname <ArrowUpDown className="h-3.5 w-3.5" />
-                      </button>
-                    </th>
-                    <th className="px-5 py-3">
-                      <button
-                        type="button"
-                        onClick={() => toggleSort('score')}
-                        className="inline-flex items-center gap-1 hover:text-white"
-                      >
-                        Score <ArrowUpDown className="h-3.5 w-3.5" />
-                      </button>
-                    </th>
-                    <th className="px-5 py-3">Correct</th>
-                    <th className="px-5 py-3">Avg. time</th>
-                    <th className="px-5 py-3">Status</th>
+                    {[
+                      ['rank', 'Rank'],
+                      ['nickname', 'Nickname'],
+                      ['score', 'Score']
+                    ].map(([key, label]) => (
+                      <th key={key}>
+                        <button
+                          type="button"
+                          onClick={() => toggleSort(key)}
+                          className="inline-flex items-center gap-1 transition-colors hover:text-ink"
+                        >
+                          {label} <ArrowUpDown className="h-3 w-3" strokeWidth={1.6} />
+                        </button>
+                      </th>
+                    ))}
+                    <th>Correct</th>
+                    <th>Avg time</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/10">
+                <tbody>
                   {report.players.map(p => (
-                    <tr key={p.playerId} className="hover:bg-white/5">
-                      <td className="px-5 py-3.5 font-display font-bold text-white">
-                        {p.rank ? `#${p.rank}` : '—'}
+                    <tr key={p.playerId}>
+                      <td className="qb-figure text-ink">{p.rank ? `#${p.rank}` : '—'}</td>
+                      <td className="font-medium text-ink">{p.nickname}</td>
+                      <td className="qb-figure text-ink">{p.score.toLocaleString()}</td>
+                      <td className="text-ink-soft">{p.correctCount}</td>
+                      <td className="qb-figure text-ink-soft">
+                        {((p.averageResponseMs ?? 0) / 1000).toFixed(2)}s
                       </td>
-                      <td className="px-5 py-3.5 font-semibold text-white">{p.nickname}</td>
-                      <td className="px-5 py-3.5 font-display font-bold text-amber-300">
-                        {p.score.toLocaleString()}
-                      </td>
-                      <td className="px-5 py-3.5">{p.correctCount}</td>
-                      <td className="px-5 py-3.5">{((p.averageResponseMs ?? 0) / 1000).toFixed(2)}s</td>
-                      <td className="px-5 py-3.5">
-                        {p.kicked ? (
-                          <Badge tone="rose">Kicked</Badge>
-                        ) : (
-                          <Badge tone="emerald">Completed</Badge>
-                        )}
+                      <td>
+                        {p.kicked ? <Badge tone="rose">Kicked</Badge> : <Badge tone="emerald">Completed</Badge>}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               {report.playerPagination?.totalPages > 1 && (
-                <nav aria-label="Player results pages" className="flex items-center justify-between gap-3 px-5 py-4">
-                  <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
-                  <span className="text-sm text-slate-200">{page} / {report.playerPagination.totalPages}</span>
-                  <Button size="sm" variant="secondary" disabled={page >= report.playerPagination.totalPages} onClick={() => setPage(page + 1)}>Next</Button>
+                <nav aria-label="Player results pages" className="flex items-center justify-between gap-3 border-t border-ink-line px-5 py-4">
+                  <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                    Previous
+                  </Button>
+                  <span className="font-mono text-xs text-ink-muted">
+                    {page} / {report.playerPagination.totalPages}
+                  </span>
+                  <Button size="sm" variant="secondary" disabled={page >= report.playerPagination.totalPages} onClick={() => setPage(page + 1)}>
+                    Next
+                  </Button>
                 </nav>
               )}
             </Card>

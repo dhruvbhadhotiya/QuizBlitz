@@ -180,9 +180,9 @@ export default function QuizBuilder() {
     if (!dirtyRef.current) return;
     try {
       sessionStorage.setItem(recoveryKey, JSON.stringify({ quiz }));
-      toast.success('Draft saved in this browser tab.');
+      toast.success('Draft saved in this browser tab');
     } catch {
-      toast.error('Browser storage is unavailable.');
+      toast.error('Browser storage is unavailable');
     }
   }
 
@@ -238,7 +238,7 @@ export default function QuizBuilder() {
   const handleSave = useCallback(
     async ({ silent = false } = {}) => {
       if (!quiz.title.trim()) {
-        if (!silent) toast.error('Quiz title is required.');
+        if (!silent) toast.error('Quiz title is required');
         return null;
       }
       const firstErrIdx = validationErrors.findIndex(Boolean);
@@ -265,7 +265,7 @@ export default function QuizBuilder() {
             } catch { /* storage unavailable */ }
           }
           setEtag(created.etag);
-          toast.success('Quiz created!');
+          toast.success('Quiz created');
           navigate(`/host/quizzes/${created.quiz._id}/edit`, { replace: true });
           return created.quiz._id;
         }
@@ -275,12 +275,12 @@ export default function QuizBuilder() {
           clearRecovery();
         }
         setEtag(updated.etag);
-        if (!silent) toast.success('Quiz saved!');
+        if (!silent) toast.success('Quiz saved');
         return updated.quiz._id;
       } catch (err) {
         if (err.code === 'STALE_REVISION') {
           staleRevision.current = true;
-          toast.error('This quiz changed in another tab. Your edits are available in this tab after reload.');
+          toast.error('This quiz changed in another tab. Reload to merge your edits.');
         } else if (!silent) {
           toast.error(err.message || 'Save failed');
         }
@@ -292,7 +292,6 @@ export default function QuizBuilder() {
     [quiz, validationErrors, isNew, id, etag, navigate, recoveryKey]
   );
 
-  // Debounced autosave for existing quizzes when valid
   useEffect(() => {
     if (isNew || loading || !dirtyRef.current || staleRevision.current) return undefined;
     if (!quiz.title.trim() || validationErrors.some(Boolean)) return undefined;
@@ -348,94 +347,107 @@ export default function QuizBuilder() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col">
+      <div className="flex min-h-screen flex-col bg-paper">
         <Navbar />
         <div className="flex flex-1 items-center justify-center">
-          <Spinner label="Loading quiz editor..." size="lg" />
+          <Spinner label="Loading quiz editor" size="lg" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col bg-paper">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-4 py-6 sm:px-6">
-        {/* Top Builder Header */}
-        <Card className="space-y-4 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link
-              to="/host/quizzes"
-              onClick={event => {
-                if (dirtyRef.current && !window.confirm('Leave the editor? Your local draft can be restored in this tab.')) {
-                  event.preventDefault();
-                }
-              }}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white"
-            >
-              <ArrowLeft className="h-4 w-4" /> My Quizzes
-            </Link>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Button variant="secondary" size="sm" onClick={() => setAiOpen(true)}>
-                <Sparkles className="h-4 w-4 text-violet-300" /> Generate with AI
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            to="/host/quizzes"
+            onClick={event => {
+              if (dirtyRef.current && !window.confirm('Leave the editor? Your local draft can be restored in this tab.')) {
+                event.preventDefault();
+              }
+            }}
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-soft transition-colors hover:text-ink"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.6} /> My quizzes
+          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setAiOpen(true)}>
+              <Sparkles className="h-4 w-4" strokeWidth={1.6} /> Generate with AI
+            </Button>
+            {recovery && (
+              <Button variant="secondary" size="sm" onClick={() => {
+                if (!window.confirm('Restore the local draft into the editor?')) return;
+                updateQuiz(recovery.quiz);
+                setRecovery(null);
+              }}>
+                Restore draft
               </Button>
-              {recovery && (
-                <Button variant="secondary" size="sm" onClick={() => {
-                  if (!window.confirm('Restore the local draft into the editor?')) return;
-                  updateQuiz(recovery.quiz);
-                  setRecovery(null);
-                }}>
-                  Restore local draft
-                </Button>
-              )}
-              <Button variant="secondary" size="sm" onClick={saveRecovery}>
-                Save local draft
-              </Button>
-              <Button variant="secondary" size="sm" loading={saving} onClick={() => handleSave()}>
-                <Save className="h-4 w-4" /> Save
-              </Button>
-              <Button size="sm" onClick={handleLaunchNow}>
-                <Play className="h-4 w-4" /> Host Live
-              </Button>
-            </div>
+            )}
+            <Button variant="secondary" size="sm" onClick={saveRecovery}>
+              Save locally
+            </Button>
+            <Button variant="secondary" size="sm" loading={saving} onClick={() => handleSave()}>
+              <Save className="h-4 w-4" strokeWidth={1.6} /> Save
+            </Button>
+            <Button size="sm" onClick={handleLaunchNow}>
+              <Play className="h-4 w-4" strokeWidth={1.6} /> Host live
+            </Button>
           </div>
+        </div>
 
+        <div className="mt-4 flex items-end justify-between gap-3">
+          <h1 className="font-display text-2xl text-ink">Quiz builder</h1>
+          <span className="font-mono text-[11px] text-ink-muted">
+            {isNew ? 'New quiz' : 'Saved quiz'}
+          </span>
+        </div>
+
+        <Card className="mt-3 p-5">
           <div className="grid gap-3 md:grid-cols-12">
             <div className="md:col-span-5">
+              <label htmlFor="quiz-title" className="qb-label">Quiz title</label>
               <input
+                id="quiz-title"
                 type="text"
                 maxLength={120}
-                placeholder="Quiz title (required)..."
+                placeholder="Friday science round"
                 value={quiz.title}
                 onChange={e => updateQuiz({ title: e.target.value })}
-                className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 px-4 py-2.5 font-display text-lg font-bold text-white placeholder-slate-400 outline-none focus:border-violet-400"
+                className="qb-input mt-1.5 h-11 font-display text-lg"
               />
             </div>
             <div className="md:col-span-3">
+              <label htmlFor="quiz-subject" className="qb-label">Subject</label>
               <input
+                id="quiz-subject"
                 type="text"
                 maxLength={80}
-                placeholder="Subject (e.g. Science, OS)"
+                placeholder="Science"
                 value={quiz.subject}
                 onChange={e => updateQuiz({ subject: e.target.value })}
-                className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 px-4 py-2.5 text-sm text-white placeholder-slate-400 outline-none focus:border-violet-400"
+                className="qb-input mt-1.5"
               />
             </div>
             <div className="md:col-span-2">
+              <label htmlFor="quiz-visibility" className="qb-label">Visibility</label>
               <select
+                id="quiz-visibility"
                 value={quiz.visibility}
                 onChange={e => updateQuiz({ visibility: e.target.value })}
-                className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 px-3 py-2.5 text-sm text-white outline-none"
+                className="qb-select mt-1.5 w-full"
               >
                 <option value="PRIVATE">Private</option>
                 <option value="PUBLIC">Public</option>
               </select>
             </div>
             <div className="md:col-span-2">
-              <label className="flex h-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/15">
-                <ImagePlus className="h-4 w-4" />
-                {uploadingCover ? 'Uploading...' : 'Cover'}
+              <span className="qb-label">Cover</span>
+              <label className="mt-1.5 flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-ink-line bg-cream px-3 text-xs font-medium text-ink transition-colors hover:bg-paper">
+                <ImagePlus className="h-4 w-4" strokeWidth={1.6} />
+                {uploadingCover ? 'Uploading' : quiz.coverUrl ? 'Replace' : 'Upload'}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -446,18 +458,21 @@ export default function QuizBuilder() {
             </div>
           </div>
 
-          <input
-            type="text"
-            maxLength={500}
-            placeholder="Short description for students or public library..."
-            value={quiz.description}
-            onChange={e => updateQuiz({ description: e.target.value })}
-            className="w-full rounded-xl border border-white/10 bg-[#0F0A2D]/70 px-4 py-2 text-xs text-slate-200 placeholder-slate-400 outline-none focus:border-violet-400"
-          />
+          <div className="mt-3">
+            <label htmlFor="quiz-description" className="qb-label">Description</label>
+            <input
+              id="quiz-description"
+              type="text"
+              maxLength={500}
+              placeholder="A short note for players or the public library"
+              value={quiz.description}
+              onChange={e => updateQuiz({ description: e.target.value })}
+              className="qb-input mt-1.5"
+            />
+          </div>
         </Card>
 
-        {/* 3-pane Builder */}
-        <div className="grid gap-5 lg:grid-cols-12">
+        <div className="mt-5 grid gap-5 lg:grid-cols-12">
           <div className="lg:col-span-3">
             <QuestionList
               questions={quiz.questions}
@@ -469,7 +484,7 @@ export default function QuizBuilder() {
               }}
               onAdd={() => {
                 if (quiz.questions.length >= 100) {
-                  toast.error('Maximum 100 questions per quiz.');
+                  toast.error('Maximum 100 questions per quiz');
                   return;
                 }
                 updateQuiz(prev => ({
@@ -488,7 +503,7 @@ export default function QuizBuilder() {
               }}
               onDelete={idx => {
                 if (quiz.questions.length <= 1) {
-                  toast.error('A quiz should keep at least 1 question.');
+                  toast.error('A quiz needs at least one question');
                   return;
                 }
                 updateQuiz(prev => ({
@@ -516,32 +531,30 @@ export default function QuizBuilder() {
           <div className="lg:col-span-3">
             {currentQuestion && (
               <Card className="space-y-4 p-4">
-                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-200">
-                  Question Settings
-                </h2>
+                <h2 className="text-sm font-medium text-ink">Question settings</h2>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-300">
-                    Question Type
-                  </label>
+                  <label htmlFor="question-type" className="qb-label">Type</label>
                   <select
+                    id="question-type"
                     value={currentQuestion.type}
                     onChange={e => handleTypeChange(e.target.value)}
-                    className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 px-3 py-2 text-sm text-white outline-none"
+                    className="qb-select w-full"
                   >
-                    <option value="MCQ">MCQ (Single Correct)</option>
-                    <option value="MULTI">MULTI (Partial Credit)</option>
-                    <option value="TRUE_FALSE">True / False</option>
-                    <option value="TYPE_ANSWER">Short Text Answer</option>
-                    <option value="POLL">Poll (No Points)</option>
+                    <option value="MCQ">Multiple choice, one correct</option>
+                    <option value="MULTI">Multiple choice, partial credit</option>
+                    <option value="TRUE_FALSE">True or false</option>
+                    <option value="TYPE_ANSWER">Short text answer</option>
+                    <option value="POLL">Poll, no points</option>
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-300">
-                    Time Limit ({currentQuestion.timeLimitSec}s)
+                  <label htmlFor="question-time" className="qb-label">
+                    Time limit ({currentQuestion.timeLimitSec}s)
                   </label>
                   <select
+                    id="question-time"
                     value={currentQuestion.timeLimitSec}
                     onChange={e =>
                       updateQuiz(prev => ({
@@ -551,7 +564,7 @@ export default function QuizBuilder() {
                         )
                       }))
                     }
-                    className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 px-3 py-2 text-sm text-white outline-none"
+                    className="qb-select w-full"
                   >
                     {[5, 10, 15, 20, 30, 45, 60, 90, 120].map(sec => (
                       <option key={sec} value={sec}>
@@ -562,7 +575,7 @@ export default function QuizBuilder() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-300">Points</label>
+                  <span className="qb-label">Points</span>
                   <div className="grid grid-cols-3 gap-2">
                     {[0, 1, 2].map(mult => (
                       <button
@@ -577,10 +590,10 @@ export default function QuizBuilder() {
                             )
                           }))
                         }
-                        className={`rounded-xl border py-2 text-xs font-bold transition ${
+                        className={`h-9 rounded-control border text-xs font-medium transition-colors ${
                           currentQuestion.pointsMultiplier === mult
-                            ? 'border-violet-400 bg-violet-500/30 text-white'
-                            : 'border-white/10 bg-white/5 text-slate-300'
+                            ? 'border-accent bg-accent-soft/60 text-accent-dark'
+                            : 'border-ink-line bg-cream text-ink-soft hover:bg-paper'
                         } disabled:opacity-40`}
                       >
                         {mult === 0 ? '0x' : mult === 1 ? '1x' : '2x'}

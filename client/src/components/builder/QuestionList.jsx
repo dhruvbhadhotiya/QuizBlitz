@@ -26,46 +26,46 @@ function SortableQuestionItem({
       ref={setNodeRef}
       style={style}
       onClick={onSelect}
-      className={`group flex cursor-pointer items-center gap-2 rounded-xl border p-2.5 transition ${
+      className={`group flex cursor-pointer items-center gap-2 rounded-control border p-2.5 transition-colors ${
         selected
-          ? 'border-violet-400 bg-violet-500/20'
-          : 'border-white/10 bg-white/5 hover:bg-white/10'
-      } ${isDragging ? 'opacity-60 shadow-2xl' : ''}`}
+          ? 'border-accent/40 bg-accent-soft/40'
+          : 'border-ink-line bg-cream hover:bg-paper'
+      } ${isDragging ? 'opacity-60 shadow-sheet' : ''}`}
     >
       <button
         type="button"
         {...attributes}
         {...listeners}
         onClick={e => e.stopPropagation()}
-        className="cursor-grab rounded p-1 text-slate-400 hover:text-white active:cursor-grabbing"
+        className="cursor-grab rounded p-0.5 text-ink-muted transition-colors hover:text-ink active:cursor-grabbing"
         aria-label="Drag to reorder"
       >
-        <GripVertical className="h-4 w-4" />
+        <GripVertical className="h-4 w-4" strokeWidth={1.6} />
       </button>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-violet-300">
+          <span className="font-mono text-[10px] text-ink-muted">
             Q{index + 1} · {question.type}
           </span>
-          <span className="text-[11px] text-slate-400">{question.timeLimitSec}s</span>
+          <span className="font-mono text-[10px] text-ink-muted">{question.timeLimitSec}s</span>
         </div>
-        <p className="truncate text-xs font-medium text-white">
+        <p className="mt-0.5 truncate text-xs font-medium text-ink">
           {question.text?.trim() || 'Untitled question'}
         </p>
       </div>
 
-      <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100">
+      <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
         <button
           type="button"
           onClick={e => {
             e.stopPropagation();
             onDuplicate();
           }}
-          className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+          className="rounded p-1 text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink"
           title="Duplicate question"
         >
-          <Copy className="h-3.5 w-3.5" />
+          <Copy className="h-3.5 w-3.5" strokeWidth={1.6} />
         </button>
         <button
           type="button"
@@ -73,10 +73,10 @@ function SortableQuestionItem({
             e.stopPropagation();
             onDelete();
           }}
-          className="rounded p-1 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300"
+          className="rounded p-1 text-ink-muted transition-colors hover:bg-signal-red/10 hover:text-signal-red"
           title="Delete question"
         >
-          <Trash2 className="h-3.5 w-3.5" />
+          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.6} />
         </button>
       </div>
     </div>
@@ -105,19 +105,19 @@ export default function QuestionList({
   };
 
   return (
-    <div className="arena-glass flex flex-col gap-3 rounded-2xl p-4 h-fit">
-      <div className="flex items-center justify-between">
-        <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-200">
-          Questions ({questions.length})
+    <div className="flex h-fit flex-col gap-3 rounded-card border border-ink-line bg-cream p-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-medium text-ink">
+          Questions <span className="font-mono text-xs text-ink-muted">({questions.length})</span>
         </h2>
         <Button size="sm" onClick={onAdd}>
-          <Plus className="h-4 w-4" /> Add
+          <Plus className="h-4 w-4" strokeWidth={1.8} /> Add
         </Button>
       </div>
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={questions.map(q => q._uid)} strategy={verticalListSortingStrategy}>
-          <div className="max-h-[60vh] space-y-2 overflow-y-auto pr-1">
+          <div className="qb-scroll max-h-[60vh] space-y-2 overflow-y-auto pr-1">
             {questions.map((q, idx) => (
               <SortableQuestionItem
                 key={q._uid}

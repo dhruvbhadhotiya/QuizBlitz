@@ -1,16 +1,23 @@
-export default function Spinner({ label = 'Loading...', size = 'md' }) {
+export default function Spinner({ label = 'Loading', size = 'md', tone = 'default' }) {
   const sizes = {
     sm: 'h-5 w-5 border-2',
-    md: 'h-8 w-8 border-[3px]',
-    lg: 'h-12 w-12 border-4'
+    md: 'h-8 w-8 border-2',
+    lg: 'h-10 w-10 border-2'
   };
+  const inverse = tone === 'inverse';
 
   return (
-    <div className="flex flex-col items-center justify-center gap-3 py-8 text-slate-300">
+    <div
+      className={`flex flex-col items-center justify-center gap-3 py-10 ${
+        inverse ? 'text-stage-muted' : 'text-ink-muted'
+      }`}
+    >
       <div
-        className={`animate-spin rounded-full border-violet-400/25 border-t-violet-400 ${sizes[size]}`}
+        className={`animate-spin rounded-full border-2 ${sizes[size]} ${
+          inverse ? 'border-stage-line border-t-cream' : 'border-ink-line border-t-accent'
+        }`}
       />
-      {label && <p className="text-sm font-medium">{label}</p>}
+      {label && <p className="text-sm">{label}</p>}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, FileText, RefreshCw, Sparkles, Trash2, Upload, X } from 'lucide-react';
+import { AlertTriangle, Check, FileText, ListPlus, RefreshCw, Trash2, Upload, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { quizService } from '../../services/quizService.js';
 import Button from '../common/Button.jsx';
@@ -92,20 +92,20 @@ export default function AIGenerateDrawer({ open, onClose, onApproveQuestions }) 
       if (data.partial) {
         toast(
           `Only ${data.returnedCount} of ${data.requestedCount} requested drafts passed validation.`,
-          { icon: '⚠️' }
+          { icon: <AlertTriangle className="h-4 w-4 text-signal-gold" strokeWidth={1.8} /> }
         );
       } else {
-        toast.success(`Generated ${data.draftQuestions?.length || 0} draft questions!`);
+        toast.success(`Generated ${data.draftQuestions?.length || 0} draft questions`);
       }
     } catch (err) {
       const friendly = {
         AI_UNAVAILABLE: 'AI credentials (AI_API_KEY / AI_MODEL) are not configured on the server.',
-        PDF_NO_TEXT: 'No extractable text found in that PDF (scanned PDFs are unsupported).',
+        PDF_NO_TEXT: 'No extractable text found in that PDF. Scanned PDFs are unsupported.',
         PDF_UNREADABLE: 'Could not read this PDF file.',
-        AI_INVALID_OUTPUT: 'AI returned drafts that failed validation. Try fewer questions or different types.',
+        AI_INVALID_OUTPUT: 'The AI drafts failed validation. Try fewer questions or different types.',
         AI_QUOTA_EXHAUSTED: 'The AI project has no available credits. Check provider billing.',
         AI_RATE_LIMITED: 'The AI provider rate limit was reached. Try again shortly.',
-        AI_TIMEOUT: 'The AI provider timed out. Try requesting fewer questions.',
+        AI_TIMEOUT: 'The AI provider timed out. Request fewer questions.',
         AI_GENERATION_FAILED: 'The AI provider could not generate questions. Try again.'
       };
       const msg = friendly[err.code] || err.message;
@@ -162,63 +162,71 @@ export default function AIGenerateDrawer({ open, onClose, onApproveQuestions }) 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex justify-end bg-ink/30" onClick={onClose}>
       <div
-        className="arena-glass flex h-full w-full max-w-xl flex-col overflow-hidden border-l border-violet-400/30 p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-label="AI question generator"
+        className="flex h-full w-full max-w-xl flex-col overflow-hidden border-l border-ink-line bg-paper"
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+        <div className="flex items-center justify-between border-b border-ink-line px-5 py-4">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-violet-300" />
-            <h2 className="font-display text-xl font-bold text-white">AI Question Generator</h2>
+            <ListPlus className="h-5 w-5 text-accent" strokeWidth={1.6} />
+            <h2 className="font-display text-xl text-ink">AI question generator</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+            className="rounded-control p-1.5 text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink"
+            aria-label="Close generator"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" strokeWidth={1.6} />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto py-5 space-y-5 pr-1">
-          <Button size="sm" variant="secondary" loading={historyBusy} onClick={showHistory}>
-            Recent AI jobs
-          </Button>
-          {history && (
-            <ul className="space-y-2 text-sm text-slate-200">
-              {!history.length && <li>No recent jobs.</li>}
-              {history.map(job => (
-                <li key={job._id} className="flex items-center justify-between gap-2">
-                  <span>{job.source} · {new Date(job.createdAt).toLocaleString()} · {job.status}</span>
-                  {job.status === 'COMPLETED' && (
-                    <Button size="sm" variant="secondary" disabled={historyBusy} onClick={() => {
-                      if (!drafts.length || window.confirm('Replace the current review with drafts from this job?')) {
-                        openJob(job._id);
-                      }
-                    }}>
-                      Reopen
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+        <div className="qb-scroll flex-1 space-y-5 overflow-y-auto px-5 py-5">
+          <div>
+            <Button size="sm" variant="secondary" loading={historyBusy} onClick={showHistory}>
+              Recent AI jobs
+            </Button>
+            {history && (
+              <ul className="mt-3 divide-y divide-ink-line rounded-card border border-ink-line bg-cream">
+                {!history.length && <li className="px-3 py-2.5 text-sm text-ink-muted">No recent jobs.</li>}
+                {history.map(job => (
+                  <li key={job._id} className="flex items-center justify-between gap-2 px-3 py-2.5">
+                    <span className="min-w-0 truncate text-xs text-ink-soft">
+                      {job.source} · {new Date(job.createdAt).toLocaleString()} · {job.status}
+                    </span>
+                    {job.status === 'COMPLETED' && (
+                      <Button size="sm" variant="secondary" disabled={historyBusy} onClick={() => {
+                        if (!drafts.length || window.confirm('Replace the current review with drafts from this job?')) {
+                          openJob(job._id);
+                        }
+                      }}>
+                        Reopen
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
           <form onSubmit={handleGenerate} className="space-y-4">
-            {/* Source tabs */}
-            <div className="grid grid-cols-2 gap-2 rounded-xl bg-black/30 p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-control border border-ink-line bg-cream p-1">
               {['TOPIC', 'PDF'].map(tab => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setSourceTab(tab)}
-                  className={`rounded-lg py-2 text-xs font-bold transition ${
+                  className={`h-8 rounded-[6px] text-xs font-medium transition-colors ${
                     sourceTab === tab
-                      ? 'bg-violet-600 text-white shadow'
-                      : 'text-slate-300 hover:text-white'
+                      ? 'bg-paper text-ink shadow-[0_1px_0_rgba(28,25,21,0.06)]'
+                      : 'text-ink-soft hover:text-ink'
                   }`}
                 >
-                  {tab === 'TOPIC' ? 'Topic / Notes' : 'Upload PDF'}
+                  {tab === 'TOPIC' ? 'Topic or notes' : 'Upload PDF'}
                 </button>
               ))}
             </div>
@@ -227,19 +235,20 @@ export default function AIGenerateDrawer({ open, onClose, onApproveQuestions }) 
               <textarea
                 rows={4}
                 maxLength={2000}
-                placeholder="e.g. Operating Systems — Deadlocks, Coffman conditions, Banker's algorithm..."
+                aria-label="Topic or source notes"
+                placeholder="e.g. Operating Systems — deadlocks, Coffman conditions, Banker's algorithm"
                 value={topic}
                 onChange={e => setTopic(e.target.value)}
-                className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 p-3 text-sm text-white placeholder-slate-400 outline-none focus:border-violet-400"
+                className="qb-textarea"
               />
             ) : (
-              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-violet-400/40 bg-[#0F0A2D]/70 p-6 text-center hover:bg-white/5">
-                <Upload className="h-7 w-7 text-violet-300" />
-                <span className="text-sm font-semibold text-white">
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border border-dashed border-ink-line bg-cream p-6 text-center transition-colors hover:bg-paper">
+                <Upload className="h-6 w-6 text-ink-muted" strokeWidth={1.5} />
+                <span className="text-sm font-medium text-ink">
                   {pdfFile ? pdfFile.name : 'Click to upload a PDF (max 10 MB)'}
                 </span>
-                <span className="text-xs text-slate-400">
-                  Server extracts up to 12,000 characters of text
+                <span className="text-xs text-ink-muted">
+                  The server extracts up to 12,000 characters of text
                 </span>
                 <input
                   type="file"
@@ -252,25 +261,25 @@ export default function AIGenerateDrawer({ open, onClose, onApproveQuestions }) 
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-300">
-                  Question Count (1–20)
-                </label>
+                <label htmlFor="ai-count" className="qb-label">Question count (1–20)</label>
                 <input
+                  id="ai-count"
                   type="number"
                   min={1}
                   max={20}
                   value={count}
                   onChange={e => setCount(Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
-                  className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 px-3 py-2 text-sm text-white outline-none"
+                  className="qb-input mt-1.5"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-300">Difficulty</label>
+                <label htmlFor="ai-difficulty" className="qb-label">Difficulty</label>
                 <select
+                  id="ai-difficulty"
                   value={difficulty}
                   onChange={e => setDifficulty(e.target.value)}
-                  className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 px-3 py-2 text-sm text-white outline-none"
+                  className="qb-select mt-1.5 w-full"
                 >
                   <option value="easy">Easy</option>
                   <option value="medium">Medium</option>
@@ -280,19 +289,17 @@ export default function AIGenerateDrawer({ open, onClose, onApproveQuestions }) 
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Question Types
-              </label>
-              <div className="flex flex-wrap gap-2">
+              <span className="qb-label">Question types</span>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {ALL_TYPES.map(t => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => toggleType(t)}
-                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                    className={`h-8 rounded-control border px-2.5 font-mono text-[11px] transition-colors ${
                       types.includes(t)
-                        ? 'border-violet-400 bg-violet-500/30 text-white'
-                        : 'border-white/15 bg-white/5 text-slate-400'
+                        ? 'border-accent/40 bg-accent-soft/50 text-accent-dark'
+                        : 'border-ink-line bg-cream text-ink-muted hover:text-ink'
                     }`}
                   >
                     {t}
@@ -302,23 +309,20 @@ export default function AIGenerateDrawer({ open, onClose, onApproveQuestions }) 
             </div>
 
             {error && (
-              <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 p-3 text-xs text-rose-200">
+              <div role="alert" className="rounded-control border border-signal-red/30 bg-signal-red/10 px-3 py-2 text-xs text-signal-red">
                 {error}
               </div>
             )}
 
             <Button type="submit" size="lg" loading={generating} className="w-full">
-              <FileText className="h-4 w-4" /> Generate Drafts
+              <FileText className="h-4 w-4" strokeWidth={1.6} /> Generate Drafts
             </Button>
           </form>
 
-          {/* Draft review list */}
           {drafts.length > 0 && (
-            <div className="space-y-3 border-t border-white/10 pt-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-sm font-bold text-white">
-                  Review Drafts ({drafts.length})
-                </h3>
+            <div className="space-y-3 border-t border-ink-line pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-medium text-ink">Review Drafts ({drafts.length})</h3>
                 <Button size="sm" variant="success" onClick={approveAll}>
                   Approve All
                 </Button>
@@ -327,59 +331,56 @@ export default function AIGenerateDrawer({ open, onClose, onApproveQuestions }) 
               {drafts.map((draft, index) => (
                 <div
                   key={draft._draftId}
-                  className="space-y-2 rounded-2xl border border-white/15 bg-white/5 p-3.5"
+                  className="space-y-2 rounded-card border border-ink-line bg-cream p-3.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <Badge tone="violet">{draft.type}</Badge>
-                    <div className="flex items-center gap-1.5">
+                    <Badge tone="slate">{draft.type}</Badge>
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => regenerateOne(draft, index)}
                         disabled={Boolean(regeneratingId)}
-                        className="rounded-lg bg-violet-500/20 p-1.5 text-violet-300 hover:bg-violet-500/30 disabled:opacity-40"
+                        className="rounded-control p-1.5 text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink disabled:opacity-40"
                         title="Regenerate question"
+                        aria-label="Regenerate question"
                       >
                         <RefreshCw
-                          className={`h-4 w-4 ${
-                            regeneratingId === draft._draftId ? 'animate-spin' : ''
-                          }`}
+                          className={`h-4 w-4 ${regeneratingId === draft._draftId ? 'animate-spin' : ''}`}
+                          strokeWidth={1.6}
                         />
                       </button>
                       <button
                         type="button"
                         onClick={() => approveOne(draft)}
-                        className="rounded-lg bg-emerald-500/20 p-1.5 text-emerald-300 hover:bg-emerald-500/30"
+                        className="rounded-control p-1.5 text-signal-green transition-colors hover:bg-signal-green/10"
                         title="Approve and add"
+                        aria-label="Approve and add"
                       >
-                        <Check className="h-4 w-4" />
+                        <Check className="h-4 w-4" strokeWidth={1.8} />
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
-                          setDrafts(prev => prev.filter(d => d._draftId !== draft._draftId))
-                        }
-                        className="rounded-lg bg-rose-500/20 p-1.5 text-rose-300 hover:bg-rose-500/30"
+                        onClick={() => setDrafts(prev => prev.filter(d => d._draftId !== draft._draftId))}
+                        className="rounded-control p-1.5 text-ink-muted transition-colors hover:bg-signal-red/10 hover:text-signal-red"
                         title="Discard draft"
+                        aria-label="Discard draft"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4" strokeWidth={1.6} />
                       </button>
                     </div>
                   </div>
-                  <p className="text-sm font-semibold text-white">{draft.text}</p>
+                  <p className="text-sm font-medium text-ink">{draft.text}</p>
                   {draft.options?.length > 0 && (
-                    <ul className="space-y-1 text-xs text-slate-300">
+                    <ul className="space-y-1 text-xs text-ink-soft">
                       {draft.options.map(opt => (
-                        <li
-                          key={opt.id}
-                          className={opt.isCorrect ? 'font-bold text-emerald-300' : ''}
-                        >
-                          • {opt.text} {opt.isCorrect ? '✓' : ''}
+                        <li key={opt.id} className={opt.isCorrect ? 'font-medium text-signal-green' : ''}>
+                          {opt.text} {opt.isCorrect && <Check className="inline h-3 w-3" strokeWidth={2} />}
                         </li>
                       ))}
                     </ul>
                   )}
                   {draft.acceptedAnswers?.length > 0 && (
-                    <p className="text-xs text-emerald-300">
+                    <p className="text-xs text-ink-soft">
                       Accepted: {draft.acceptedAnswers.join(', ')}
                     </p>
                   )}

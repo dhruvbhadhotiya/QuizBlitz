@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3, History, PlayCircle, Search } from 'lucide-react';
+import { BarChart3, PlayCircle, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { gameService } from '../../services/gameService.js';
 import Navbar from '../../components/common/Navbar.jsx';
@@ -45,108 +45,112 @@ export default function GameHistory() {
 
   const badgeTone = gameStatus => {
     if (gameStatus === 'ACTIVE') return 'emerald';
-    if (gameStatus === 'ENDED') return 'violet';
+    if (gameStatus === 'ENDED') return 'slate';
     return 'amber';
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col bg-paper">
       <Navbar />
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="font-display text-3xl font-bold text-white">Game History</h1>
-            <p className="text-sm text-slate-300">
-              Resume active lobbies or open analytics reports for completed sessions.
+            <p className="font-mono text-[11px] text-ink-muted">Archive</p>
+            <h1 className="mt-1 font-display text-3xl text-ink">Game history</h1>
+            <p className="mt-1 text-sm text-ink-soft">
+              Resume a live lobby or open the report for a finished game.
             </p>
           </div>
           <Link to="/host/quizzes">
-            <Button variant="secondary">Back to My Quizzes</Button>
+            <Button variant="secondary">Back to my quizzes</Button>
           </Link>
         </div>
 
-        <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col gap-3 border-y border-ink-line py-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" strokeWidth={1.6} />
             <input
               type="text"
-              placeholder="Search by quiz title..."
+              aria-label="Search by quiz title"
+              placeholder="Search by quiz title"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-400 outline-none focus:border-violet-400"
+              className="qb-input pl-9"
             />
           </div>
           <select
+            aria-label="Filter by status"
             value={status}
             onChange={e => setStatus(e.target.value)}
-            className="rounded-xl border border-violet-400/25 bg-[#0F0A2D]/90 px-3.5 py-2.5 text-sm text-white outline-none"
+            className="qb-select"
           >
             <option value="">All statuses</option>
             <option value="ACTIVE">Active</option>
             <option value="ENDED">Ended</option>
             <option value="INTERRUPTED">Interrupted</option>
           </select>
-        </Card>
+        </div>
 
-        {loading ? (
-          <Spinner label="Loading game sessions..." size="lg" />
-        ) : games.length === 0 ? (
-          <Card className="py-14 text-center space-y-3">
-            <History className="mx-auto h-12 w-12 text-violet-300" />
-            <h2 className="font-display text-xl font-bold text-white">No games recorded</h2>
-            <p className="text-sm text-slate-300">Launch a quiz from My Quizzes to start a game.</p>
-          </Card>
-        ) : (
-          <Card className="overflow-x-auto p-0">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-slate-400">
-                <tr>
-                  <th className="px-5 py-3.5">Quiz</th>
-                  <th className="px-5 py-3.5">PIN</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5">Created</th>
-                  <th className="px-5 py-3.5 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/10">
-                {games.map(g => (
-                  <tr key={g._id} className="hover:bg-white/5">
-                    <td className="px-5 py-4 font-semibold text-white">{g.title}</td>
-                    <td className="px-5 py-4 font-display tracking-widest text-violet-200">
-                      {g.pin}
-                    </td>
-                    <td className="px-5 py-4">
-                      <Badge tone={badgeTone(g.status)}>{g.status}</Badge>
-                    </td>
-                    <td className="px-5 py-4 text-slate-300">
-                      {g.createdAt ? new Date(g.createdAt).toLocaleString() : '—'}
-                    </td>
-                    <td className="px-5 py-4 text-right">
-                      {g.status === 'ACTIVE' ? (
-                        <Link to={`/host/game/${g._id}`}>
-                          <Button size="sm">
-                            <PlayCircle className="h-4 w-4" /> Resume
-                          </Button>
-                        </Link>
-                      ) : g.status === 'ENDED' ? (
-                        <Link to={`/host/reports/${g._id}`}>
-                          <Button size="sm" variant="secondary">
-                            <BarChart3 className="h-4 w-4" /> Report
-                          </Button>
-                        </Link>
-                      ) : (
-                        <span className="text-xs text-slate-400">Interrupted</span>
-                      )}
-                    </td>
+        <div className="mt-6">
+          {loading ? (
+            <Spinner label="Loading game sessions" size="lg" />
+          ) : games.length === 0 ? (
+            <Card className="px-6 py-14 text-center">
+              <h2 className="font-display text-xl text-ink">No games recorded</h2>
+              <p className="mt-1 text-sm text-ink-soft">
+                Launch a quiz from My quizzes to start a game.
+              </p>
+            </Card>
+          ) : (
+            <Card className="overflow-x-auto">
+              <table className="qb-table">
+                <thead>
+                  <tr>
+                    <th>Quiz</th>
+                    <th>PIN</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th className="text-right">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
-        )}
+                </thead>
+                <tbody>
+                  {games.map(g => (
+                    <tr key={g._id}>
+                      <td className="font-medium text-ink">{g.title}</td>
+                      <td className="qb-figure tracking-[0.12em] text-ink-soft">{g.pin}</td>
+                      <td>
+                        <Badge tone={badgeTone(g.status)}>{g.status}</Badge>
+                      </td>
+                      <td className="text-ink-soft">
+                        {g.createdAt ? new Date(g.createdAt).toLocaleString() : '—'}
+                      </td>
+                      <td className="text-right">
+                        {g.status === 'ACTIVE' ? (
+                          <Link to={`/host/game/${g._id}`}>
+                            <Button size="sm">
+                              <PlayCircle className="h-4 w-4" strokeWidth={1.6} /> Resume
+                            </Button>
+                          </Link>
+                        ) : g.status === 'ENDED' ? (
+                          <Link to={`/host/reports/${g._id}`}>
+                            <Button size="sm" variant="secondary">
+                              <BarChart3 className="h-4 w-4" strokeWidth={1.6} /> Report
+                            </Button>
+                          </Link>
+                        ) : (
+                          <span className="text-xs text-ink-muted">Interrupted</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          )}
+        </div>
 
         {meta.totalPages > 1 && (
-          <div className="flex items-center justify-center gap-3">
+          <div className="mt-6 flex items-center justify-center gap-3">
             <Button
               size="sm"
               variant="secondary"
@@ -155,7 +159,7 @@ export default function GameHistory() {
             >
               Previous
             </Button>
-            <span className="text-sm text-slate-300">
+            <span className="font-mono text-xs text-ink-muted">
               Page {meta.page} of {meta.totalPages}
             </span>
             <Button

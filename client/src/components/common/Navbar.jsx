@@ -17,22 +17,21 @@ export default function Navbar() {
   };
 
   const navClass = ({ isActive }) =>
-    `inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
-      isActive ? 'bg-violet-500/20 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+    `inline-flex h-9 items-center gap-2 rounded-control px-3 text-[13px] font-medium transition-colors ${
+      isActive ? 'bg-ink/[0.06] text-ink' : 'text-ink-soft hover:bg-ink/[0.04] hover:text-ink'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09061E]/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-ink-line bg-paper/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Logo to={isAuthenticated ? (user?.role === 'ADMIN' ? '/admin' : '/host/quizzes') : '/'} />
 
-        {/* Desktop nav */}
-        <nav className="hidden items-center gap-2 md:flex">
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           {!isAuthenticated && (
             <>
               <a
                 href="/#how-it-works"
-                className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                className="inline-flex h-9 items-center rounded-control px-3 text-[13px] font-medium text-ink-soft transition-colors hover:bg-ink/[0.04] hover:text-ink"
               >
                 How it works
               </a>
@@ -40,35 +39,36 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={() => setExploreOpen(prev => !prev)}
-                  className="inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                  aria-expanded={exploreOpen}
+                  className="inline-flex h-9 items-center gap-1 rounded-control px-3 text-[13px] font-medium text-ink-soft transition-colors hover:bg-ink/[0.04] hover:text-ink"
                 >
-                  Explore <ChevronDown className="h-4 w-4" />
+                  Explore <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.6} />
                 </button>
                 {exploreOpen && (
                   <div
-                    className="arena-glass absolute left-0 mt-2 w-56 rounded-2xl p-2 shadow-2xl"
+                    className="absolute left-0 top-full z-50 mt-2 w-56 rounded-card border border-ink-line bg-cream p-1.5 shadow-sheet"
                     onMouseLeave={() => setExploreOpen(false)}
                   >
                     <Link
                       to="/login"
                       onClick={() => setExploreOpen(false)}
-                      className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-white/10"
+                      className="block rounded-control px-3 py-2 text-sm text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink"
                     >
-                      Host Studio & AI Builder
+                      Host studio and AI builder
                     </Link>
                     <Link
                       to="/library"
                       onClick={() => setExploreOpen(false)}
-                      className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-white/10"
+                      className="block rounded-control px-3 py-2 text-sm text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink"
                     >
-                      Public Quiz Library
+                      Public quiz library
                     </Link>
                     <a
                       href="/#join-card"
                       onClick={() => setExploreOpen(false)}
-                      className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-white/10"
+                      className="block rounded-control px-3 py-2 text-sm text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink"
                     >
-                      Join with Game PIN
+                      Join with a game PIN
                     </a>
                   </div>
                 )}
@@ -79,113 +79,111 @@ export default function Navbar() {
           {isAuthenticated && user?.role === 'HOST' && (
             <>
               <NavLink to="/host/quizzes" className={navClass}>
-                <LayoutGrid className="h-4 w-4" /> My Quizzes
+                <LayoutGrid className="h-4 w-4" strokeWidth={1.5} /> My quizzes
               </NavLink>
               <NavLink to="/library" className={navClass}>
-                <Library className="h-4 w-4" /> Public Library
+                <Library className="h-4 w-4" strokeWidth={1.5} /> Public library
               </NavLink>
               <NavLink to="/host/games" className={navClass}>
-                <History className="h-4 w-4" /> Game History
+                <History className="h-4 w-4" strokeWidth={1.5} /> Game history
               </NavLink>
             </>
           )}
 
           {isAuthenticated && user?.role === 'ADMIN' && (
             <NavLink to="/admin" className={navClass}>
-              <Shield className="h-4 w-4" /> Admin Console
+              <Shield className="h-4 w-4" strokeWidth={1.5} /> Admin console
             </NavLink>
           )}
         </nav>
 
-        {/* Right actions */}
         <div className="hidden items-center gap-3 md:flex">
           {!isAuthenticated ? (
             <>
-              <Link to="/login">
-                <Button variant="secondary" size="sm" className="rounded-full px-5">
-                  Log in
-                </Button>
+              <Link
+                to="/login"
+                className="text-[13px] font-medium text-ink-soft transition-colors hover:text-ink"
+              >
+                Log in
               </Link>
               <Link to="/register">
-                <Button variant="primary" size="sm" className="rounded-full px-5">
-                  Create account
-                </Button>
+                <Button size="sm">Create account</Button>
               </Link>
             </>
           ) : (
             <div className="flex items-center gap-3">
-              <div className="text-right">
-                <p className="text-xs font-semibold text-white">{user?.name}</p>
-                <p className="text-[11px] uppercase tracking-wider text-violet-300">{user?.role}</p>
+              <div className="text-right leading-tight">
+                <p className="text-[13px] font-medium text-ink">{user?.name}</p>
+                <p className="font-mono text-[11px] text-ink-muted">{user?.role}</p>
               </div>
               <Button variant="secondary" size="sm" onClick={handleLogout}>
-                <LogOut className="h-4 w-4" /> Log out
+                <LogOut className="h-4 w-4" strokeWidth={1.5} /> Log out
               </Button>
             </div>
           )}
         </div>
 
-        {/* Mobile menu button */}
         <button
           type="button"
           onClick={() => setMenuOpen(prev => !prev)}
-          className="rounded-xl p-2 text-slate-200 hover:bg-white/10 md:hidden"
+          className="rounded-control p-2 text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink md:hidden"
           aria-label="Toggle navigation"
+          aria-expanded={menuOpen}
         >
-          {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          {menuOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
         </button>
       </div>
 
       {menuOpen && (
-        <div className="space-y-2 border-t border-white/10 bg-[#0D0828] px-4 py-4 md:hidden">
+        <div className="border-t border-ink-line bg-cream px-4 py-3 md:hidden">
           {!isAuthenticated ? (
-            <>
+            <div className="space-y-1">
               <a
                 href="/#how-it-works"
                 onClick={() => setMenuOpen(false)}
-                className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-white/10"
+                className="block rounded-control px-3 py-2 text-sm text-ink-soft hover:bg-ink/5"
               >
                 How it works
               </a>
               <Link
                 to="/login"
                 onClick={() => setMenuOpen(false)}
-                className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-white/10"
+                className="block rounded-control px-3 py-2 text-sm text-ink-soft hover:bg-ink/5"
               >
                 Log in
               </Link>
               <Link
                 to="/register"
                 onClick={() => setMenuOpen(false)}
-                className="block rounded-xl bg-violet-600 px-3 py-2 text-center text-sm font-semibold text-white"
+                className="mt-2 block rounded-control bg-accent px-3 py-2 text-center text-sm font-medium text-cream"
               >
                 Create account
               </Link>
-            </>
+            </div>
           ) : (
-            <>
+            <div className="space-y-1">
               {user?.role === 'HOST' && (
                 <>
                   <Link
                     to="/host/quizzes"
                     onClick={() => setMenuOpen(false)}
-                    className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-white/10"
+                    className="block rounded-control px-3 py-2 text-sm text-ink-soft hover:bg-ink/5"
                   >
-                    My Quizzes
+                    My quizzes
                   </Link>
                   <Link
                     to="/library"
                     onClick={() => setMenuOpen(false)}
-                    className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-white/10"
+                    className="block rounded-control px-3 py-2 text-sm text-ink-soft hover:bg-ink/5"
                   >
-                    Public Library
+                    Public library
                   </Link>
                   <Link
                     to="/host/games"
                     onClick={() => setMenuOpen(false)}
-                    className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-white/10"
+                    className="block rounded-control px-3 py-2 text-sm text-ink-soft hover:bg-ink/5"
                   >
-                    Game History
+                    Game history
                   </Link>
                 </>
               )}
@@ -193,9 +191,9 @@ export default function Navbar() {
                 <Link
                   to="/admin"
                   onClick={() => setMenuOpen(false)}
-                  className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-white/10"
+                  className="block rounded-control px-3 py-2 text-sm text-ink-soft hover:bg-ink/5"
                 >
-                  Admin Console
+                  Admin console
                 </Link>
               )}
               <button
@@ -204,11 +202,11 @@ export default function Navbar() {
                   setMenuOpen(false);
                   handleLogout();
                 }}
-                className="w-full rounded-xl bg-white/10 px-3 py-2 text-left text-sm font-medium text-rose-300"
+                className="mt-2 w-full rounded-control border border-ink-line px-3 py-2 text-left text-sm text-signal-red hover:bg-signal-red/5"
               >
                 Log out ({user?.name})
               </button>
-            </>
+            </div>
           )}
         </div>
       )}

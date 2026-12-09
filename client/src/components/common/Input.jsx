@@ -11,28 +11,27 @@ export default function Input({
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-slate-200">
+        <label htmlFor={inputId} className="qb-label">
           {label}
         </label>
       )}
       <div className="relative">
         {Icon && (
-          <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
         )}
         <input
           id={inputId}
-          className={`w-full rounded-xl border bg-[#0F0A2D]/90 px-4 py-2.5 text-sm text-white placeholder-slate-400 outline-none transition focus:ring-2 ${
-            Icon ? 'pl-10' : ''
-          } ${
-            error
-              ? 'border-rose-500 focus:border-rose-400 focus:ring-rose-500/30'
-              : 'border-violet-400/25 focus:border-violet-400 focus:ring-violet-500/30'
-          } ${className}`}
+          aria-invalid={error ? 'true' : undefined}
+          className={`qb-input ${Icon ? 'pl-9' : ''} ${className}`}
           {...props}
         />
       </div>
-      {error && <p className="text-xs font-medium text-rose-400">{error}</p>}
-      {!error && hint && <p className="text-xs text-slate-400">{hint}</p>}
+      {error && (
+        <p role="alert" className="text-xs font-medium text-signal-red">
+          {error}
+        </p>
+      )}
+      {!error && hint && <p className="text-xs text-ink-muted">{hint}</p>}
     </div>
   );
 }

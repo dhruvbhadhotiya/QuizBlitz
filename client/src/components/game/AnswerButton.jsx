@@ -17,7 +17,7 @@ export default function AnswerButton({
       try {
         navigator.vibrate(50);
       } catch {
-        // Ignore browsers blocking vibration without gesture.
+        // Ignore browsers blocking vibration without a gesture.
       }
     }
     onClick?.();
@@ -31,19 +31,19 @@ export default function AnswerButton({
       aria-pressed={selected}
       aria-label={showText ? undefined : 'Answer ' + (index + 1) + ', ' + theme.label}
       style={{ backgroundColor: theme.color }}
-      className={`arena-answer group relative flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left text-white transition-all duration-150 motion-safe:active:translate-y-1 ${
-        selected ? 'ring-4 ring-white shadow-xl' : 'ring-1 ring-white/20'
-      } ${disabled ? 'cursor-not-allowed opacity-60' : 'hover:brightness-110'}`}
+      className={`qb-answer relative flex min-h-[72px] w-full items-center justify-between gap-3 rounded-control px-4 py-3 text-left text-white ${
+        selected ? 'ring-2 ring-cream ring-offset-2 ring-offset-stage' : ''
+      } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
     >
-      <div className="flex items-center gap-3 min-w-0">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black/20 text-2xl leading-none">
+      <span className="flex min-w-0 items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-black/20 text-2xl leading-none">
           {theme.shape}
         </span>
-        {showText && <span className="text-base font-bold leading-snug break-words">{text}</span>}
-      </div>
+        {showText && <span className="break-words text-base font-medium leading-snug">{text}</span>}
+      </span>
       {selected && (
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-slate-900">
-          <Check className="h-4 w-4 stroke-[3]" />
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cream text-ink">
+          <Check className="h-4 w-4" strokeWidth={2.4} />
         </span>
       )}
     </button>

@@ -1,5 +1,4 @@
 import { CheckCircle2 } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { getAnswerTheme } from '../../utils/colors.js';
 
 export default function RevealChart({ question, reveal }) {
@@ -8,17 +7,15 @@ export default function RevealChart({ question, reveal }) {
   if (question.type === 'TYPE_ANSWER') {
     const accepted = reveal.acceptedAnswers || [];
     return (
-      <div className="arena-glass rounded-3xl p-6 text-center space-y-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-violet-300">
-          Accepted Short Answers
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-2.5">
+      <div className="qb-stage-card p-6">
+        <p className="font-mono text-[11px] text-stage-muted">Accepted short answers</p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           {accepted.map((ans, idx) => (
             <span
               key={`${ans}-${idx}`}
-              className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400/40 bg-emerald-500/20 px-4 py-2 text-lg font-bold text-emerald-100"
+              className="inline-flex items-center gap-2 rounded-control border border-signal-green/50 bg-signal-green/15 px-3 py-1.5 text-sm text-stage-text"
             >
-              <CheckCircle2 className="h-5 w-5 text-emerald-300" /> {ans}
+              <CheckCircle2 className="h-4 w-4 text-[#8fb99a]" strokeWidth={1.6} /> {ans}
             </span>
           ))}
         </div>
@@ -32,43 +29,43 @@ export default function RevealChart({ question, reveal }) {
   const maxCount = Math.max(1, ...options.map(o => distribution[o.id] || 0));
 
   return (
-    <div className="arena-glass rounded-3xl p-6 space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 items-end min-h-[210px]">
+    <div className="qb-stage-card p-5 sm:p-6">
+      <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {options.map((opt, idx) => {
           const theme = getAnswerTheme(idx);
           const count = distribution[opt.id] || 0;
-          const pct = Math.round((count / maxCount) * 100);
+          const pct = count / maxCount;
           const isCorrect = correctIds.has(opt.id);
           const isPoll = question.type === 'POLL';
 
           return (
-            <div key={opt.id} className="flex flex-col items-stretch gap-2">
-              <div className="flex items-end justify-center h-36 rounded-2xl bg-black/25 p-2">
-                <motion.div
-                  initial={{ height: 0 }}
-                  animate={{ height: `${Math.max(12, pct)}%` }}
-                  transition={{ duration: 0.5, ease: 'easeOut' }}
-                  style={{ backgroundColor: theme.color }}
-                  className={`w-full rounded-xl flex items-start justify-center pt-2 font-display text-lg font-bold text-white shadow-lg ${
-                    !isPoll && !isCorrect ? 'opacity-45' : ''
-                  }`}
-                >
-                  {count}
-                </motion.div>
+            <div key={opt.id} className="flex flex-col gap-2">
+              <div className="flex h-32 items-end rounded-control border border-stage-line bg-stage/70 p-2">
+                <div
+                  className={`w-full origin-bottom rounded-[5px] ${!isPoll && !isCorrect ? 'opacity-40' : ''}`}
+                  style={{
+                    height: '100%',
+                    backgroundColor: theme.color,
+                    transform: `scaleY(${Math.max(0.06, pct)})`,
+                    transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)'
+                  }}
+                  title={`${count} responses`}
+                />
               </div>
-              <div
-                className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm font-semibold ${
-                  isCorrect
-                    ? 'border-emerald-400 bg-emerald-500/20 text-white'
-                    : 'border-white/10 bg-white/5 text-slate-300'
-                }`}
-              >
-                <span className="truncate">
-                  <span className="mr-1.5">{theme.shape}</span>
-                  {opt.text}
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-1.5 text-sm text-stage-text">
+                  <span>{theme.shape}</span>
+                  <span className="truncate">{opt.text}</span>
                 </span>
-                {isCorrect && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" />}
+                <span className={`qb-figure shrink-0 text-sm ${isCorrect ? 'text-stage-text' : 'text-stage-muted'}`}>
+                  {count}
+                </span>
               </div>
+              {isCorrect && (
+                <span className="inline-flex items-center gap-1 text-[11px] text-[#8fb99a]">
+                  <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.6} /> Correct
+                </span>
+              )}
             </div>
           );
         })}

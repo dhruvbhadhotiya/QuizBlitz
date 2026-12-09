@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './contexts/AuthContext.jsx';
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
@@ -19,21 +19,48 @@ const Login = lazy(() => import('./pages/Login.jsx'));
 const Register = lazy(() => import('./pages/Register.jsx'));
 const HostGame = lazy(() => import('./pages/host/HostGame.jsx'));
 
+const TITLES = [
+  ['/host/quizzes/new', 'Quiz builder'],
+  ['/host/quizzes/', 'Quiz builder'],
+  ['/host/quizzes', 'My quizzes'],
+  ['/host/games', 'Game history'],
+  ['/host/reports/', 'Session report'],
+  ['/host/game/', 'Live game'],
+  ['/library', 'Public library'],
+  ['/join/', 'Join a game'],
+  ['/play', 'Play'],
+  ['/admin', 'Admin console'],
+  ['/login', 'Log in'],
+  ['/register', 'Create account']
+];
+
+function DocumentTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const match = TITLES.find(([prefix]) => pathname.startsWith(prefix));
+    document.title = match ? `${match[1]} — QuizBlitz` : 'QuizBlitz — Live quiz nights';
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <DocumentTitle />
         <Toaster
           position="top-right"
           toastOptions={{
             style: {
-              background: '#191046',
-              color: '#fff',
-              border: '1px solid rgba(167, 139, 250, 0.35)'
+              background: '#fbf7ee',
+              color: '#1c1915',
+              border: '1px solid #d9cfbe',
+              borderRadius: '10px',
+              boxShadow: '0 12px 30px rgba(28, 25, 21, 0.12)'
             }
           }}
         />
-        <Suspense fallback={<div className="grid min-h-screen place-items-center"><Spinner label="Loading page…" /></div>}>
+        <Suspense fallback={<div className="grid min-h-screen place-items-center bg-paper"><Spinner label="Loading" /></div>}>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/join/:pin" element={<Join />} />

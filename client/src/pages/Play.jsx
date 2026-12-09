@@ -19,11 +19,9 @@ import { useCountdown } from '../hooks/useCountdown.js';
 import { soundEffects } from '../utils/soundEffects.js';
 import Logo from '../components/common/Logo.jsx';
 import Button from '../components/common/Button.jsx';
-import Card from '../components/common/Card.jsx';
 import Spinner from '../components/common/Spinner.jsx';
 import AnswerButton from '../components/game/AnswerButton.jsx';
 import ArenaScene from '../components/game/ArenaScene.jsx';
-import ArenaMascot from '../components/game/ArenaMascot.jsx';
 
 export default function Play() {
   const navigate = useNavigate();
@@ -296,7 +294,7 @@ export default function Play() {
       setGameState(prev => prev.currentIndex === index ? { ...prev, submitted: true } : prev);
     } catch (err) {
       if (err.code === 'ANSWER_WINDOW_CLOSED') {
-        toast.error("Time's up!");
+        toast.error("Time's up");
       } else if (err.code === 'TIMEOUT' || err.code === 'ALREADY_ANSWERED') {
         try { applySnapshot(await emitAck('game:sync')); }
         catch { toast.error('Could not confirm your answer'); }
@@ -346,267 +344,257 @@ export default function Play() {
 
   if (!session?.playerToken) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
-        <Card className="max-w-md space-y-4 p-7">
-          <h1 className="font-display text-2xl font-bold text-white">No Active Player Session</h1>
-          <p className="text-sm text-slate-300">
-            Enter a 6-digit Game PIN from the projector screen to join a live battle.
+      <div className="qb-stage flex min-h-screen flex-col items-center justify-center px-4 text-center">
+        <div className="qb-stage-card w-full max-w-md space-y-4 p-7">
+          <h1 className="font-display text-2xl text-stage-text">No active player session</h1>
+          <p className="text-sm leading-relaxed text-stage-muted">
+            Enter the six-digit game PIN from the projector to join a live game.
           </p>
           <Link to="/">
             <Button className="w-full" size="lg">
-              Enter Game PIN
+              Enter game PIN
             </Button>
           </Link>
-        </Card>
+        </div>
       </div>
     );
   }
 
   if (gameState.kicked) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
-        <Card className="max-w-md space-y-4 border-rose-500/40 p-7">
-          <ShieldAlert className="mx-auto h-12 w-12 text-rose-400" />
-          <h1 className="font-display text-2xl font-bold text-white">Removed from Game</h1>
-          <p className="text-sm text-slate-300">
-            The host removed your session from Game #{session.pin}.
+      <div className="qb-stage flex min-h-screen flex-col items-center justify-center px-4 text-center">
+        <div className="qb-stage-card w-full max-w-md space-y-4 p-7">
+          <ShieldAlert className="mx-auto h-10 w-10 text-[#d99a8c]" strokeWidth={1.5} />
+          <h1 className="font-display text-2xl text-stage-text">Removed from game</h1>
+          <p className="text-sm text-stage-muted">
+            The host removed your session from game #{session.pin}.
           </p>
           <Button onClick={() => navigate('/')} className="w-full" size="lg">
-            Back to Home
+            Back to home
           </Button>
-        </Card>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="arena-stage min-h-screen flex flex-col">
-      {/* Compact mobile top bar */}
-      <header className="border-b border-white/10 bg-[#0D0829]/90 px-4 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-2">
-          <Logo to="/" size="sm" />
+    <div className="qb-stage flex min-h-screen flex-col">
+      <header className="border-b border-stage-line bg-stage/90 px-4 py-3">
+        <div className="mx-auto flex max-w-md items-center justify-between gap-2">
+          <Logo to="/" size="sm" tone="inverse" />
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-400/30 px-2.5 py-1 text-xs font-bold text-amber-300">
-              <Flame className="h-3.5 w-3.5" /> {gameState.streak}
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-control border border-stage-line px-2.5 font-mono text-xs text-stage-muted">
+              <Flame className="h-3.5 w-3.5" strokeWidth={1.6} /> {gameState.streak}
             </span>
-            <span className="rounded-full bg-violet-500/20 border border-violet-400/30 px-3 py-1 font-display text-xs font-extrabold text-white">
+            <span className="inline-flex h-8 items-center rounded-control border border-stage-line px-2.5 font-mono text-xs text-stage-text">
               {gameState.score.toLocaleString()} pts
             </span>
             <button
               type="button"
               onClick={handleManualSync}
               title="Tap to sync state"
-              className={`rounded-full p-1.5 ${
-                connected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-control border ${
+                connected
+                  ? 'border-signal-green/40 text-[#8fb99a]'
+                  : 'border-signal-red/40 text-[#d99a8c]'
               }`}
             >
-              {connected ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
+              {connected ? <Wifi className="h-4 w-4" strokeWidth={1.6} /> : <WifiOff className="h-4 w-4" strokeWidth={1.6} />}
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-6">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-6">
         <ArenaScene phase={gameState.phase} round={gameState.currentIndex}>
-        {connectError ? (
-          <Card className="space-y-4 p-7 text-center">
-            <p className="text-base font-semibold text-rose-300">{connectError}</p>
-            <Button onClick={() => navigate('/')} className="w-full">
-              Join Another Game
-            </Button>
-          </Card>
-        ) : gameState.phase === 'CONNECTING' || (gameState.phase === 'QUESTION' && !gameState.question) ? (
-          <Spinner label="Connecting to the live arena..." size="lg" />
-        ) : gameState.paused ? (
-          <Card className="space-y-4 p-8 text-center">
-            <PauseCircle className="mx-auto h-14 w-14 animate-pulse text-amber-300" />
-            <h2 className="font-display text-2xl font-bold text-white">Game Paused</h2>
-            <p className="text-sm text-slate-300">
-              Waiting for the host to reconnect or resume the round...
-            </p>
-          </Card>
-        ) : gameState.phase === 'LOBBY' ? (
-          <Card className="space-y-4 p-8 text-center">
-            <ArenaMascot className="arena-mascot-small mx-auto" />
-            <span className="inline-flex rounded-full bg-emerald-500/20 border border-emerald-400/30 px-4 py-1 text-xs font-bold uppercase tracking-wider text-emerald-200">
-              You&apos;re In!
-            </span>
-            <h1 className="font-display text-3xl font-extrabold text-white">{session.nickname}</h1>
-            <p className="text-sm text-slate-300">
-              See your nickname on the projector? Waiting for the host to start Game #{session.pin}.
-            </p>
-            <Spinner label="Waiting for Question 1..." />
-          </Card>
-        ) : gameState.phase === 'QUESTION' && gameState.question ? (
-          gameState.submitted ? (
-            <Card className="space-y-4 p-8 text-center">
-              <CheckCircle2 className="arena-stamp mx-auto h-14 w-14 text-emerald-400" />
-              <h2 className="font-display text-2xl font-bold text-white">Answer Locked!</h2>
-              <p className="text-sm text-slate-300">
-                Keep your eyes on the big screen for the reveal.
+          {connectError ? (
+            <div className="qb-stage-card space-y-4 p-7 text-center">
+              <p className="text-base font-medium text-[#d99a8c]">{connectError}</p>
+              <Button onClick={() => navigate('/')} className="w-full">
+                Join another game
+              </Button>
+            </div>
+          ) : gameState.phase === 'CONNECTING' || (gameState.phase === 'QUESTION' && !gameState.question) ? (
+            <Spinner label="Connecting to the live game" size="lg" tone="inverse" />
+          ) : gameState.paused ? (
+            <div className="qb-stage-card space-y-4 p-8 text-center">
+              <PauseCircle className="mx-auto h-10 w-10 text-signal-gold" strokeWidth={1.5} />
+              <h2 className="font-display text-2xl text-stage-text">Game paused</h2>
+              <p className="text-sm text-stage-muted">
+                Waiting for the host to reconnect or resume the round.
               </p>
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-slate-200">
-                <Clock className="h-3.5 w-3.5" /> {remainingSec}s remaining
-              </div>
-            </Card>
-          ) : (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-violet-200">
-                <span>
-                  Question {gameState.question.index + 1} of {gameState.question.total}
+            </div>
+          ) : gameState.phase === 'LOBBY' ? (
+            <div className="qb-stage-card space-y-4 p-8 text-center">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#8fb99a]">
+                <span className="h-1.5 w-1.5 rounded-full bg-signal-green" /> You are in
+              </span>
+              <h1 className="font-display text-3xl text-stage-text">{session.nickname}</h1>
+              <p className="text-sm leading-relaxed text-stage-muted">
+                Waiting for the host to start game #{session.pin}. Keep this tab open.
+              </p>
+              <Spinner label="Waiting for question 1" tone="inverse" />
+            </div>
+          ) : gameState.phase === 'QUESTION' && gameState.question ? (
+            gameState.submitted ? (
+              <div className="qb-stage-card space-y-4 p-8 text-center">
+                <CheckCircle2 className="mx-auto h-10 w-10 text-[#8fb99a]" strokeWidth={1.5} />
+                <h2 className="font-display text-2xl text-stage-text">Answer locked</h2>
+                <p className="text-sm text-stage-muted">Keep your eyes on the projector for the reveal.</p>
+                <span className="inline-flex items-center gap-1.5 rounded-control border border-stage-line px-3 py-1.5 font-mono text-xs text-stage-muted">
+                  <Clock className="h-3.5 w-3.5" strokeWidth={1.6} /> {remainingSec}s remaining
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-white">
-                  <Clock className="h-3.5 w-3.5 text-amber-300" /> {remainingSec}s
-                </span>
               </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-xs text-stage-muted">
+                    Question {gameState.question.index + 1} of {gameState.question.total}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-control border border-stage-line px-2.5 py-1 font-mono text-xs text-stage-text">
+                    <Clock className="h-3.5 w-3.5" strokeWidth={1.6} /> {remainingSec}s
+                  </span>
+                </div>
 
-              <Card className="arena-question-card p-4">
-                <p className="font-display text-lg font-bold text-white leading-snug">
-                  {gameState.question.projectorOnly
-                    ? 'Read the question on the host screen.'
-                    : gameState.question.text}
-                </p>
-                {remainingMs <= 0 && (
-                  <p className="mt-2 text-xs font-semibold text-amber-300">
-                    Closing answer window...
+                <div className="qb-stage-card p-4">
+                  <p className="font-display text-lg leading-snug text-stage-text">
+                    {gameState.question.projectorOnly
+                      ? 'Read the question on the host screen.'
+                      : gameState.question.text}
                   </p>
-                )}
-              </Card>
-
-              {gameState.question.type === 'TYPE_ANSWER' ? (
-                <form onSubmit={handleTypeSubmit} className="space-y-3">
-                  <input
-                    type="text"
-                    maxLength={200}
-                    aria-label="Type your answer"
-                    placeholder="Type your answer..."
-                    value={textAnswer}
-                    onChange={e => setTextAnswer(e.target.value)}
-                    className="h-14 w-full rounded-2xl border border-violet-400/30 bg-white px-4 text-lg font-bold text-slate-900 placeholder-slate-400 outline-none focus:ring-4 focus:ring-violet-500/40"
-                  />
-                  <Button
-                    type="submit"
-                    size="lg"
-                    loading={submitting}
-                    disabled={!connected || !textAnswer.trim()}
-                    className="h-14 w-full text-base"
-                  >
-                    <Send className="h-5 w-5" /> Submit Answer
-                  </Button>
-                </form>
-              ) : (
-                <div className="space-y-3">
-                  <div className={`grid gap-3 ${gameState.question.projectorOnly ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}>
-                    {(gameState.question.options || []).map((opt, idx) => (
-                      <AnswerButton
-                        key={opt.id}
-                        index={idx}
-                        text={opt.text}
-                        showText={!gameState.question.projectorOnly}
-                        selected={selectedIds.includes(opt.id)}
-                        disabled={!connected || submitting}
-                        onClick={() =>
-                          gameState.question.type === 'MULTI'
-                            ? toggleMultiChoice(opt.id)
-                            : handleSingleChoice(opt.id)
-                        }
-                      />
-                    ))}
-                  </div>
-                  {gameState.question.type === 'MULTI' && (
-                    <Button
-                      size="lg"
-                      loading={submitting}
-                      disabled={!connected || selectedIds.length === 0}
-                      onClick={handleMultiSubmit}
-                      className="h-14 w-full text-base"
-                    >
-                      Submit {selectedIds.length} Selected
-                    </Button>
+                  {remainingMs <= 0 && (
+                    <p className="mt-2 font-mono text-xs text-signal-gold">Closing answer window</p>
                   )}
                 </div>
+
+                {gameState.question.type === 'TYPE_ANSWER' ? (
+                  <form onSubmit={handleTypeSubmit} className="space-y-3">
+                    <input
+                      type="text"
+                      maxLength={200}
+                      aria-label="Type your answer"
+                      placeholder="Type your answer"
+                      value={textAnswer}
+                      onChange={e => setTextAnswer(e.target.value)}
+                      className="h-12 w-full rounded-control border border-stage-line bg-cream px-4 text-base text-ink placeholder-ink-muted outline-none focus:border-accent"
+                    />
+                    <Button
+                      type="submit"
+                      size="lg"
+                      loading={submitting}
+                      disabled={!connected || !textAnswer.trim()}
+                      className="h-12 w-full"
+                    >
+                      <Send className="h-4 w-4" strokeWidth={1.6} /> Submit answer
+                    </Button>
+                  </form>
+                ) : (
+                  <div className="space-y-3">
+                    <div className={`grid gap-2.5 ${gameState.question.projectorOnly ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                      {(gameState.question.options || []).map((opt, idx) => (
+                        <AnswerButton
+                          key={opt.id}
+                          index={idx}
+                          text={opt.text}
+                          showText={!gameState.question.projectorOnly}
+                          selected={selectedIds.includes(opt.id)}
+                          disabled={!connected || submitting}
+                          onClick={() =>
+                            gameState.question.type === 'MULTI'
+                              ? toggleMultiChoice(opt.id)
+                              : handleSingleChoice(opt.id)
+                          }
+                        />
+                      ))}
+                    </div>
+                    {gameState.question.type === 'MULTI' && (
+                      <Button
+                        size="lg"
+                        loading={submitting}
+                        disabled={!connected || selectedIds.length === 0}
+                        onClick={handleMultiSubmit}
+                        className="h-12 w-full"
+                      >
+                        Submit {selectedIds.length} selected
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          ) : gameState.phase === 'REVEAL' ? (
+            <div className="qb-stage-card space-y-4 p-8 text-center">
+              {!gameState.result ? (
+                <>
+                  <Clock className="mx-auto h-10 w-10 text-stage-muted" strokeWidth={1.5} />
+                  <h2 className="font-display text-2xl text-stage-text">Time's up</h2>
+                  <p className="text-sm text-stage-muted">No answer submitted for this round.</p>
+                </>
+              ) : gameState.result.correct === null ? (
+                <>
+                  <CheckCircle2 className="mx-auto h-10 w-10 text-signal-blue" strokeWidth={1.5} />
+                  <h2 className="font-display text-2xl text-stage-text">Poll recorded</h2>
+                  <p className="text-sm text-stage-muted">Check the projector for live poll results.</p>
+                </>
+              ) : gameState.result.correct ? (
+                <>
+                  <CheckCircle2 className="animate-stamp mx-auto h-10 w-10 text-[#8fb99a]" strokeWidth={1.5} />
+                  <h2 className="font-display text-3xl text-[#8fb99a]">
+                    Correct, +{gameState.result.points}
+                  </h2>
+                  <p className="text-sm text-stage-muted">
+                    Streak {gameState.result.streak} · Rank #{gameState.result.rank ?? '—'}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <XCircle className="mx-auto h-10 w-10 text-[#d99a8c]" strokeWidth={1.5} />
+                  <h2 className="font-display text-3xl text-[#d99a8c]">Not quite</h2>
+                  <p className="text-sm text-stage-muted">
+                    Rank #{gameState.result.rank ?? '—'} · Keep going
+                  </p>
+                </>
               )}
             </div>
-          )
-        ) : gameState.phase === 'REVEAL' ? (
-          <Card className="space-y-4 p-8 text-center">
-            {!gameState.result ? (
-              <>
-                <Clock className="mx-auto h-12 w-12 text-slate-400" />
-                <h2 className="font-display text-2xl font-bold text-white">Time&apos;s Up!</h2>
-                <p className="text-sm text-slate-300">No answer submitted for this round.</p>
-              </>
-            ) : gameState.result.correct === null ? (
-              <>
-                <CheckCircle2 className="mx-auto h-12 w-12 text-sky-400" />
-                <h2 className="font-display text-2xl font-bold text-white">Poll Recorded</h2>
-                <p className="text-sm text-slate-300">Check the projector for live poll results.</p>
-              </>
-            ) : gameState.result.correct ? (
-              <>
-                <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-400" />
-                <h2 className="font-display text-3xl font-extrabold text-emerald-300">
-                  Correct! +{gameState.result.points}
-                </h2>
-                <p className="text-sm text-slate-200">
-                  Streak: <span className="font-bold text-amber-300">{gameState.result.streak}</span>{' '}
-                  • Current Rank:{' '}
-                  <span className="font-bold text-white">#{gameState.result.rank ?? '—'}</span>
-                </p>
-              </>
-            ) : (
-              <>
-                <XCircle className="mx-auto h-14 w-14 text-rose-400" />
-                <h2 className="font-display text-3xl font-extrabold text-rose-300">Not Quite</h2>
-                <p className="text-sm text-slate-300">
-                  Current Rank:{' '}
-                  <span className="font-bold text-white">#{gameState.result.rank ?? '—'}</span> •
-                  Keep going!
-                </p>
-              </>
-            )}
-          </Card>
-        ) : gameState.phase === 'LEADERBOARD' ? (
-          <Card className="space-y-4 p-8 text-center">
-            <Trophy className="mx-auto h-12 w-12 text-amber-300" />
-            <h2 className="font-display text-2xl font-bold text-white">Leaderboard Up!</h2>
-            <p className="text-sm text-slate-300">
-              You have <span className="font-bold text-white">{gameState.score.toLocaleString()}</span>{' '}
-              points. Next question coming up...
-            </p>
-          </Card>
-        ) : (
-          <Card className="space-y-5 p-8 text-center">
-            <Trophy className="mx-auto h-14 w-14 text-amber-300" />
-            <div className="space-y-1">
-              <p className="text-xs font-bold uppercase tracking-widest text-violet-300">
-                Final Result
-              </p>
-              <h1 className="font-display text-4xl font-extrabold text-white">
-                {gameState.final?.rank ? `Rank #${gameState.final.rank}` : 'Game Complete'}
-              </h1>
-              {gameState.final?.total && (
-                <p className="text-sm text-slate-300">out of {gameState.final.total} players</p>
-              )}
-            </div>
-            <div className="rounded-2xl border border-amber-400/30 bg-amber-500/15 py-4">
-              <p className="text-xs uppercase tracking-wider text-amber-200">Total Score</p>
-              <p className="font-display text-3xl font-extrabold text-amber-300">
-                {gameState.score.toLocaleString()} pts
+          ) : gameState.phase === 'LEADERBOARD' ? (
+            <div className="qb-stage-card space-y-4 p-8 text-center">
+              <Trophy className="mx-auto h-9 w-9 text-signal-gold" strokeWidth={1.5} />
+              <h2 className="font-display text-2xl text-stage-text">Leaderboard up</h2>
+              <p className="text-sm text-stage-muted">
+                You have <span className="qb-figure text-stage-text">{gameState.score.toLocaleString()}</span> points.
+                Next question coming up.
               </p>
             </div>
-            <Button
-              size="lg"
-              className="w-full"
-              onClick={() => {
-                localStorage.removeItem(PLAYER_SESSION_KEY);
-                navigate('/');
-              }}
-            >
-              Play Another Quiz
-            </Button>
-          </Card>
-        )}
+          ) : (
+            <div className="qb-stage-card space-y-5 p-8 text-center">
+              <Trophy className="mx-auto h-10 w-10 text-signal-gold" strokeWidth={1.5} />
+              <div>
+                <p className="font-mono text-[11px] text-stage-muted">Final result</p>
+                <h1 className="mt-1 font-display text-4xl text-stage-text">
+                  {gameState.final?.rank ? `Rank #${gameState.final.rank}` : 'Game complete'}
+                </h1>
+                {gameState.final?.total && (
+                  <p className="mt-1 text-sm text-stage-muted">out of {gameState.final.total} players</p>
+                )}
+              </div>
+              <div className="rounded-control border border-stage-line py-4">
+                <p className="font-mono text-[11px] text-stage-muted">Total score</p>
+                <p className="qb-figure mt-1 text-3xl text-stage-text">
+                  {gameState.score.toLocaleString()} pts
+                </p>
+              </div>
+              <Button
+                size="lg"
+                className="w-full"
+                onClick={() => {
+                  localStorage.removeItem(PLAYER_SESSION_KEY);
+                  navigate('/');
+                }}
+              >
+                Play another quiz
+              </Button>
+            </div>
+          )}
         </ArenaScene>
       </main>
     </div>
